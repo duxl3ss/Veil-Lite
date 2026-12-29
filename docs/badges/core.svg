@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="20" role="img" aria-label="core veil-core">
+  <title>core veil-core</title>
+  <linearGradient id="shine" x2="0" y2="100%">
+    <stop stop-color="#fff" stop-opacity=".12"/>
+    <stop offset="1" stop-opacity=".08"/>
+  </linearGradient>
+  <clipPath id="frame"><rect width="96" height="20" rx="3"/></clipPath>
+  <g clip-path="url(#frame)">
+    <path fill="#555" d="M0 0h37v20H0z"/>
+    <path fill="#d75a0d" d="M37 0h59v20H37z"/>
+    <rect width="96" height="20" fill="url(#shine)"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11">
+    <text x="18.5" y="14">core</text>
+    <text x="66.5" y="14">veil-core</text>
+  </g>
+</svg>
