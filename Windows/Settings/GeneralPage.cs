@@ -56,7 +56,7 @@ internal sealed partial class SettingsWindow
         Toggle(list, "Фильтры по странам", null, g.ShowCountries, on => g.ShowCountries = on);
         Toggle(list, "Вкладка «Источники»", null, g.ShowSources, on => g.ShowSources = on);
         var ping = Section("Пинг");
-        string[] hints = ["Время установки TCP-соединения", "Задержка до сервера по ICMP"];
+        string[] hints = ["Для TCP измеряется время соединения, для UDP — пинг узла по ICMP", "Задержка до сервера по ICMP"];
         Pick(ping, "Метод проверки", hints[(int)draft.PingMode], ["TCP", "ICMP"],
             (int)draft.PingMode, index => { draft.PingMode = (PingMode)index; Redraw(); });
 
@@ -102,6 +102,12 @@ internal sealed partial class SettingsWindow
     void Themes(StackPanel section)
     {
         var grid = section.Put(new UniformGrid { Columns = 4, Rows = 1 }.Space(-4, 12, -4, 12));
+        grid.SizeChanged += (_, e) =>
+        {
+            if (!e.WidthChanged) return;
+            grid.Columns = e.NewSize.Width < 360 ? 2 : 4;
+            grid.Rows = 4 / grid.Columns;
+        };
         string[] names = ["Системная", "Светлая", "Тёмная", "AMOLED"];
         foreach (var theme in Enum.GetValues<ClientTheme>())
         {

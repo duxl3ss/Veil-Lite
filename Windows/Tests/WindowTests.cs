@@ -47,10 +47,14 @@ public static class WindowTests
             e.Handled = true;
         };
         LatencyTests.Run();
+        DisplayNameTests.Run();
+        PlaybackPulseTests.Run();
         ChoiceTests.Run();
         CheckWaveResponse();
         // Run async button handlers in the same synchronization context as a real WPF click.
         app.Dispatcher.Invoke(CheckReactions, DispatcherPriority.Normal);
+        app.Dispatcher.Invoke(SourceActionTests.Run, DispatcherPriority.Normal);
+        app.Dispatcher.Invoke(ListLayoutTests.Run, DispatcherPriority.Normal);
         var profiles = Library.Preview();
         profiles.ReduceMotion = true;
         var window = Open(profiles);
@@ -69,7 +73,9 @@ public static class WindowTests
             Check(!window.ReleaseBar.IsVisible && window.Connect.IsEnabled, "Update is optional");
             int count = source.Servers.Count + 1;
             Check(window.Rows.Items.Count == count && window.Connect.IsEnabled, "Initial list");
+            var unchangedRow = Row("Хельсинки");
             Click(Row("Франкфурт"));
+            Check(Row("Хельсинки") == unchangedRow, "Selection keeps unrelated rows and their animations");
             Check(profiles.Selected == "DE" && window.Target.Text == "Франкфурт"
                   && window.Status.Text == "Отключено" && !window.Notice.IsVisible, "Select without connecting");
 
@@ -192,9 +198,13 @@ public static class WindowTests
             Click(window.Tun); Click(window.Proxy);
             Check(window.Brand.RenderTransform.Value.IsIdentity && window.Brand.ActualWidth == 18 &&
                   window.Brand.TranslatePoint(new Point(), window.Frame).Y == y, "Fixed-size brand");
+            var originalSize = window.Frame.RenderSize;
             Click(window.Settings);
             var dialog = window.PreferencesWindow!;
             Layout(dialog);
+            Check(Window.GetWindow(dialog) == window && !window.MainContent.IsVisible &&
+                  window.Frame.RenderSize == originalSize && dialog.Root.RenderSize == originalSize,
+                  "Settings replace the whole client area in the same window");
             Check(dialog.IsVisible && dialog.CurrentPage == 0 && !dialog.Silk.IsRunning, "Open settings with reduced motion");
             CheckWordmark(dialog.Wordmark);
             CheckBox Rus() => Visuals<CheckBox>(dialog.Form).Single(box => AutomationProperties.GetName(box) == "RUS");
@@ -216,21 +226,17 @@ public static class WindowTests
                 using var file = System.IO.File.Create(System.IO.Path.Combine(output, title + ".png"));
                 encoder.Save(file);
             }
-            window.OfferRelease("v1.2.3");
-            Layout(window);
-            Capture("release-notice", window.Frame);
-            Click(window.ReleaseLater);
-            foreach (var width in new[] { 904, 548, 1112 })
+            foreach (var width in new[] { 904, 548, 416, 1112 })
             {
-                dialog.Width = width;
-                dialog.Height = width < 600 ? 580 : 704;
+                window.Width = width;
+                window.Height = width < 600 ? 580 : 704;
                 for (int page = 0; page < 7; page++)
                 {
                     dialog.ShowPage(page);
                     Layout(dialog);
                     CheckDesignCredit(dialog);
                     Check(dialog.Form.Children.Count > 0 && dialog.CurrentPage == page &&
-                        dialog.ApplyBtn.IsVisible && dialog.Scroll.ViewportWidth > 360, $"Page {page}, width {width}");
+                        dialog.ApplyBtn.IsVisible && dialog.Scroll.ViewportWidth > (width < 500 ? 320 : 360), $"Page {page}, width {width}");
                     if (width == 904 || page is 0 or 1 or 3) Capture($"settings-{page}-{width}");
                     if (page == 0)
                         Check(Visuals<CheckBox>(dialog.Form).Single(b => AutomationProperties.GetName(b) == "Проверять обновления на GitHub").IsChecked == true,
@@ -272,10 +278,10 @@ public static class WindowTests
             Check(dialog.Rail.ActualWidth < 80, "Collapse settings sidebar");
             CheckDesignCredit(dialog);
             Click(dialog.Fold);
-            dialog.Width = dialog.MinWidth;
+            window.Width = window.MinWidth;
             Layout(dialog);
             CheckDesignCredit(dialog);
-            dialog.Width = 548;
+            window.Width = 548;
             dialog.FontSize *= 1.25;
             Layout(dialog);
             CheckDesignCredit(dialog);
@@ -283,9 +289,14 @@ public static class WindowTests
             dialog.ShowPage(1);
             Layout(dialog);
             ToggleRus();
-            KeyPress(dialog, Key.Escape);
+            KeyPress(window, Key.Escape);
             Check(!profiles.Routing.RusDirect && !window.RusIndicator.IsVisible && !Appearance.Light &&
                 window.PreferencesWindow == null, "Cancel restores RUS, other settings and theme");
+            Check(window.MainContent.IsVisible && window.Width == 548, "Cancel restores list at current width");
+            window.OfferRelease("v1.2.3");
+            Layout(window);
+            Capture("release-notice", window.Frame);
+            Click(window.ReleaseLater);
             window.OpenSettings(1);
             dialog = window.PreferencesWindow!;
             Layout(dialog);
@@ -358,6 +369,14 @@ public static class WindowTests
         Check(wave.Ripple != 0, "Fast server switch still gets feedback");
         wave.SetScene(WaveScene.Idle, false);
         Check(wave.Ripple == 0 && wave.Current == idle, "Disabling motion clears pending cues");
+        wave.SetScene(WaveScene.Connected, false);
+        var silent = wave.Current;
+        wave.Advance(1d / 60, new(.7, .9));
+        Check(wave.Current.Speed > silent.Speed && wave.Current.Height > silent.Height &&
+              wave.Current.Tint.X > silent.Tint.X && wave.Ripple > 0, "Audio lifts and brightens the moving fabric");
+        for (int i = 0; i < 240; i++) wave.Advance(1d / 120);
+        Check(wave.Ripple == 0 && Math.Abs(wave.Current.Height - silent.Height) < .001,
+            "Audio fades back to the connected wave");
     }
 
     private static void CheckReactions()
@@ -486,7 +505,7 @@ public static class WindowTests
         Layout(window);
     }
 
-    private static void Layout(Window window)
+    private static void Layout(FrameworkElement window)
     {
         window.UpdateLayout();
         window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);

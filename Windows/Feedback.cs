@@ -25,7 +25,8 @@ public partial class MainWindow
         active != null ? lib.Tun ? WaveScene.ConnectedTun : WaveScene.Connected :
         lib.Tun ? WaveScene.Tunnel : WaveScene.Idle;
 
-    void UpdateWave() => Fabric.Update(CurrentScene, Motion.GetEnabled(this));
+    void UpdateWave() => Fabric.Update(CurrentScene, Motion.GetEnabled(this),
+        !preview && !stopping && (connecting != null || active != null));
 
     void BindFeedback()
     {
@@ -163,7 +164,8 @@ public partial class MainWindow
         var id = (string)slot.Tag;
         bool measured = pings.TryGetValue(id, out var value);
         bool pending = pendingPings.Contains(id);
-        slot.Content = LatencyIndicator.Create(measured, value, pending, small, pending || Motion.GetEnabled(this), fresh, lib.PingMode);
+        slot.Content = LatencyIndicator.Create(measured, value.Milliseconds, pending, small, Motion.GetEnabled(this), fresh,
+            measured ? value.Mode : lib.PingMode);
     }
 
     void StartMeasurements(IEnumerable<Server> servers)
@@ -176,17 +178,39 @@ public partial class MainWindow
         UpdateWave();
     }
 
-    void Measurement(string id, int? value)
+    void ClearMeasurements()
+    {
+        pings.Clear();
+        pendingPings.Clear();
+        testCount = 0;
+        foreach (var slot in readings) SetReading(slot, false);
+    }
+
+    void ForgetMeasurement(string id)
+    {
+        pings.Remove(id);
+        if (pendingPings.Remove(id)) testCount--;
+    }
+
+    bool countQueued;
+    void Measurement(string id, LatencySample value)
     {
         pings[id] = value;
         pendingPings.Remove(id);
         foreach (var slot in readings)
             if ((string)slot.Tag == id) SetReading(slot, true);
-        UpdateCount();
+        if (countQueued) return;
+        countQueued = true;
+        Dispatcher.InvokeAsync(() =>
+        {
+            countQueued = false;
+            if (testing != null) UpdateCount();
+        }, System.Windows.Threading.DispatcherPriority.Render);
     }
 
     void EndMeasurements()
     {
+        if (pendingPings.Count == 0 && testing?.IsCancellationRequested == false) UpdateCount();
         testing = null;
         if (pendingPings.Count > 0)
         {

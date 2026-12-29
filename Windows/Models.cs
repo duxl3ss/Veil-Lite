@@ -11,6 +11,10 @@ public sealed record Server(string Id, string Name, string Country, string Proto
     public bool Hidden { get; init; }
     public string? Alias { get; init; }
     [JsonIgnore] public string Title => string.IsNullOrWhiteSpace(Alias) ? Name : Alias;
+    // Keep Title intact for saved routing filters, generated tags and profile editing.
+    [JsonIgnore] public string DisplayTitle => !string.IsNullOrWhiteSpace(Alias) ? Alias
+        : DisplayName.From(Name).Text is { Length: > 0 } text ? text : Protocol;
+    [JsonIgnore] public string DisplayCountry => Country.Length > 0 ? Country : DisplayName.From(Name).Flag;
 }
 
 public sealed record Source(string Id, string Name, List<Server> Servers)
@@ -18,6 +22,7 @@ public sealed record Source(string Id, string Name, List<Server> Servers)
     public bool Pinned { get; init; }
     public string? Url { get; init; }
     public DateTimeOffset? Expiry { get; init; }
+    [JsonIgnore] public string Title => DisplayName.From(Name).Text is { Length: > 0 } text ? text : Strings.L("Подписка");
 }
 
 internal enum GroupBy { Source, Country, Protocol, Tag, None }
@@ -94,6 +99,9 @@ internal sealed class Library
 // One encrypted, atomically replaced file. Never fall back to plaintext on DPAPI errors.
 internal sealed class Vault(string path)
 {
+    readonly Lock writeLock = new();
+    long revision;
+
     public static Vault Default => new(Path.Combine(Environment.GetFolderPath(
         Environment.SpecialFolder.LocalApplicationData), "VeilLite", "profiles.dat"));
 
@@ -105,8 +113,31 @@ internal sealed class Vault(string path)
         finally { CryptographicOperations.ZeroMemory(plain); }
     }
 
-    public void Save(Library library)
+    // The WPF thread owns the mutable lists. Snapshot their membership and the
+    // editable settings here, leaving the immutable profile strings shared.
+    internal Task SaveAsync(Library library)
     {
+        var snapshot = Preferences.Edit(library);
+        for (int i = 0; i < snapshot.Sources.Count; i++)
+        {
+            var source = snapshot.Sources[i];
+            snapshot.Sources[i] = source with { Servers = [.. source.Servers] };
+        }
+        snapshot.LastReleaseCheck = library.LastReleaseCheck;
+        snapshot.Group = library.Group;
+        snapshot.Order = library.Order;
+        snapshot.Collapsed.UnionWith(library.Collapsed);
+        long sequence = Interlocked.Increment(ref revision);
+        return Task.Run(() => Write(snapshot, sequence));
+    }
+
+    // Explicit settings commits and shutdown must finish on disk before returning.
+    public void Save(Library library) => Write(library, Interlocked.Increment(ref revision));
+
+    void Write(Library library, long sequence)
+    {
+        using var guard = writeLock.EnterScope();
+        if (sequence != Volatile.Read(ref revision)) return;
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var plain = JsonSerializer.SerializeToUtf8Bytes(library);
         try

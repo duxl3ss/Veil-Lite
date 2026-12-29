@@ -186,7 +186,7 @@ internal sealed partial class SettingsWindow
         Command(panel, "Файл приложения", null, "Выбрать", () =>
         {
             var pick = new OpenFileDialog { Filter = L("Приложения Windows") + "|*.exe", Multiselect = true };
-            if (pick.ShowDialog(this) != true) return;
+            if (pick.ShowDialog(host) != true) return;
             apps.Text = string.Join(", ", r.Processes.Concat(pick.SafeFileNames).Distinct(StringComparer.OrdinalIgnoreCase));
         });
         Pick(panel, "Транспорт", null, ["Любой", "TCP", "UDP"], r.Network == "tcp" ? 1 : r.Network == "udp" ? 2 : 0,

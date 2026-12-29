@@ -102,17 +102,34 @@
         <Setter Property="BorderBrush" Value="#45464C"/>
         <Setter Property="Padding" Value="9,5"/>
     </Style>
+    <local:ScrollThumbViewport x:Key="ScrollThumbViewport"/>
     <Style TargetType="ScrollBar">
-        <Setter Property="Width" Value="9"/>
+        <Setter Property="Width" Value="16"/>
         <Setter Property="Template"><Setter.Value>
             <ControlTemplate TargetType="ScrollBar">
                 <Track x:Name="PART_Track" IsDirectionReversed="True" Orientation="Vertical">
+                    <Track.ViewportSize>
+                        <MultiBinding Converter="{StaticResource ScrollThumbViewport}" Mode="OneWay">
+                            <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="ViewportSize"/>
+                            <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Maximum"/>
+                            <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Minimum"/>
+                            <Binding RelativeSource="{RelativeSource Self}" Path="ActualHeight"/>
+                        </MultiBinding>
+                    </Track.ViewportSize>
                     <Track.Thumb><Thumb MinWidth="0"><Thumb.Template><ControlTemplate TargetType="Thumb">
                         <Grid Background="Transparent">
-                            <Border x:Name="Grip" Background="{DynamicResource Muted}" Width="4" Opacity=".45" CornerRadius="2"/>
+                            <Border x:Name="Grip" Background="{DynamicResource Muted}" Width="7" Opacity=".62" CornerRadius="5"/>
                         </Grid>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Grip" Property="Opacity" Value=".85"/></Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Grip" Property="Width" Value="10"/>
+                                <Setter TargetName="Grip" Property="Opacity" Value=".95"/>
+                            </Trigger>
+                            <Trigger Property="IsDragging" Value="True">
+                                <Setter TargetName="Grip" Property="Width" Value="10"/>
+                                <Setter TargetName="Grip" Property="Background" Value="{DynamicResource Ice}"/>
+                                <Setter TargetName="Grip" Property="Opacity" Value="1"/>
+                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
                     <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0"/></Track.DecreaseRepeatButton>

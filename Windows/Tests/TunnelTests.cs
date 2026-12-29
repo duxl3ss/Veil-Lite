@@ -58,6 +58,18 @@ internal static class TunnelTests
             Check(await engine.PingAsync(local, token) is >= 0 && engine.ProcessId == null, "Manual TCP probe uses no subprocess");
             using (var probe = await upstream.AcceptTcpClientAsync(token))
                 Check(await probe.GetStream().ReadAsync(new byte[8], token) == 0, "TCP probe sends no payload");
+            foreach (var profile in new[]
+            {
+                $"hy2://sample@127.0.0.1:{Port(upstream)}",
+                "tuic://sample:secret@127.0.0.1:443", "wg://key@127.0.0.1:51820?publickey=sample",
+                "vless://sample@127.0.0.1:443?type=kcp",
+                """{"outbounds":[{"type":"hysteria2","server":"127.0.0.1","server_port":443}]}"""
+            })
+            {
+                var sample = await engine.MeasureLatencyAsync(local with { Profile = profile }, token);
+                Check(sample.Mode == PingMode.Icmp && sample.Milliseconds >= 0 && !upstream.Pending(),
+                    "Datagram profiles measure loopback latency without a TCP connection");
+            }
             await engine.ConnectAsync(lib.All.ToList(), local, false, token);
             Check(adapter.Current == lib.Tunnel.HttpPort, "WinINet receives configured HTTP port");
             using var client = new TcpClient();

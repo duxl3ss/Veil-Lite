@@ -15,7 +15,7 @@ namespace Veil.Windows;
 internal static class ProfileParser
 {
     private sealed record Entry(string Profile, string Proto, string Host, int Port,
-        string Credential, string Name)
+        string Credential, string Name, string? Transport = null)
     {
         internal string Identity => $"{Proto}|{Host.ToLowerInvariant()}|{Port}|{Credential}";
         internal Server ToServer()
@@ -109,9 +109,15 @@ internal static class ProfileParser
 
     internal static string Identity(Server server) => ReadEntry(server)?.Identity ?? server.Profile;
 
-    internal static (string Host, int Port)? Endpoint(Server server)
+    internal static (string Host, int Port)? Endpoint(Server server) => Endpoint(server, out _);
+
+    internal static (string Host, int Port)? Endpoint(Server server, out bool datagram)
     {
+        datagram = false;
         if (ReadEntry(server) is not { } entry) return null;
+        // Match the selected outbound, not an arbitrary query, title or fallback.
+        datagram = entry.Proto is "Hysteria2" or "TUIC" or "WireGuard" ||
+            entry.Transport?.ToLowerInvariant() is "quic" or "kcp" or "mkcp" or "hysteria" or "udp";
         string host = entry.Host;
         if (host.StartsWith('[') && host.EndsWith(']')) host = host[1..^1];
         return Uri.CheckHostName(host) == UriHostNameType.Unknown ? null : (host, entry.Port);
@@ -161,7 +167,7 @@ internal static class ProfileParser
                 var host = Value(o, "add");
                 var id = Value(o, "id");
                 if (!Port(Value(o, "port"), out int p) || id == "" || host == "") return null;
-                return new Entry(raw, protocol, host, p, id, Value(o, "ps") is { Length: > 0 } ps ? ps : title);
+                return new Entry(raw, protocol, host, p, id, Value(o, "ps") is { Length: > 0 } ps ? ps : title, Value(o, "net"));
             }
             catch (JsonException) { return null; }
         }
@@ -205,7 +211,7 @@ internal static class ProfileParser
                 break;
         }
         if (port is < 1 or > 65535 || endpoint == "") return null;
-        return new Entry(raw, protocol, endpoint, port, auth, title);
+        return new Entry(raw, protocol, endpoint, port, auth, title, q.GetValueOrDefault("type") ?? q.GetValueOrDefault("network"));
     }
 
     private static Dictionary<string, string> Fields(Uri uri)
@@ -283,11 +289,12 @@ internal static class ProfileParser
                 : Value(user, "id") + Value(target, "password") + Value(user, "user") + Value(user, "pass")
                     + Value(peer, "publicKey") + Value(peer, "public_key");
             string title = label.Length > 0 ? label : Value(o, "tag");
+            string transport = singBox ? Value(Child(o, "transport"), "type") : Value(Child(o, "streamSettings"), "network");
             // A named/list Xray config is one whole profile, with its routing, fallback,
             // DNS and balancers. For individual nodes put the selected outbound first.
             if (!singBox && (list || label != ""))
             {
-                yield return new Entry(item.GetRawText(), protocol, host, port, auth, title);
+                yield return new Entry(item.GetRawText(), protocol, host, port, auth, title, transport);
                 yield break;
             }
             string profile;
@@ -308,7 +315,7 @@ internal static class ProfileParser
                     profile = config.ToJsonString();
                 }
             }
-            yield return new Entry(profile, protocol, host, port, auth, title);
+            yield return new Entry(profile, protocol, host, port, auth, title, transport);
         }
     }
 

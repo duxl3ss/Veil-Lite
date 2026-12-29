@@ -121,11 +121,11 @@ internal static class LocalizationTests
                 var hint = AutomationProperties.GetHelpText(rus);
                 Check(rus.IsVisible && hint.Contains(Strings.L("Экспериментально")) &&
                     hint.Contains(Strings.L(RusRouting.Hint)) && !hint.Contains("реальный IP"), "translated RUS controls");
-                Capture("rus-" + Strings.Current, (int)dialog.Width);
+                Capture("rus-" + Strings.Current, (int)host.ActualWidth);
             }
             void SelectLanguage(string native, string code, int width)
             {
-                dialog.Width = width;
+                host.Width = width;
                 LanguagePicker().SelectedItem = native;
                 dialog.Scroll.ScrollToHome();
                 dialog.UpdateLayout();
@@ -143,7 +143,7 @@ internal static class LocalizationTests
                 var output = Environment.GetEnvironmentVariable("VEIL_LAYOUT_SHOTS");
                 if (string.IsNullOrEmpty(output)) return;
                 // Capture the root window's RTL transform as well as its content.
-                var target = dialog;
+                var target = host;
                 var bitmap = new RenderTargetBitmap((int)target.ActualWidth, (int)target.ActualHeight, 96, 96, PixelFormats.Pbgra32);
                 bitmap.Render(target);
                 var encoder = new PngBitmapEncoder();

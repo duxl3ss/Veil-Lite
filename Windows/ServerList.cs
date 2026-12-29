@@ -33,12 +33,11 @@ public partial class MainWindow
     double selectionOffset;
     bool Filtered => protocol != null || country != null || tagFilter != null || pinnedOnly || includeHidden;
     // Only demo names are UI copy. Imported and renamed profiles may match a translation key.
-    internal string ServerTitle(Server s) => preview && s.Profile.Length == 0 && s.Alias == null ? L(s.Title) : s.Title;
-    internal static string SourceTitle(Source source) => source.Url == null && source.Name == "Мои серверы" ? L(source.Name) : source.Name;
+    internal string ServerTitle(Server s) => preview && s.Profile.Length == 0 && s.Alias == null ? L(s.DisplayTitle) : s.DisplayTitle;
+    internal static string SourceTitle(Source source) => source.Url == null && source.Name == "Мои серверы" ? L(source.Name) : source.Title;
     static string CountryName(string code) => CountryFlag.Name(code);
-    void Rebuild()
+    void TrackSelection()
     {
-        if (Rows == null) return;
         if (previousSelection != lib.Selected)
         {
             int before = visible.FindIndex(s => s.Id == previousSelection);
@@ -47,6 +46,37 @@ public partial class MainWindow
             selectionOffset = Math.Clamp(before - after, -1, 1) * 18;
             previousSelection = lib.Selected;
         }
+    }
+
+    // Selection alone does not affect grouping or order. Refresh just the two
+    // realized rows (including duplicates under tags), leaving the scroll anchor
+    // and other rows' ping animations in place. Recycled rows re-read lib.Selected.
+    void RefreshSelection()
+    {
+        string? old = previousSelection;
+        bool focusRows = Rows.IsKeyboardFocusWithin;
+        TrackSelection();
+        UpdateHeader();
+        Visit(Rows);
+        if (focusRows && lib.Selected is { } id) FocusNode(id);
+
+        void Visit(DependencyObject parent)
+        {
+            if (parent is RowHost row)
+            {
+                if (row.Child is Grid { Tag: string key } && (key == old || key == lib.Selected)
+                    && row.DataContext is Func<FrameworkElement> make) row.Child = make();
+                return;
+            }
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); ++i)
+                Visit(VisualTreeHelper.GetChild(parent, i));
+        }
+    }
+
+    void Rebuild()
+    {
+        if (Rows == null) return;
+        TrackSelection();
         bool focusRows = Rows.IsKeyboardFocusWithin;
         var rows = new List<Func<FrameworkElement>>();
         items.Clear(); visible.Clear();
@@ -68,7 +98,7 @@ public partial class MainWindow
             set = lib.Order switch
             {
                 OrderBy.Name => set.ThenBy(ServerTitle, StringComparer.Create(UiCulture, ignoreCase: true)),
-                OrderBy.Ping => set.ThenBy(s => pings.GetValueOrDefault(s.Id) ?? int.MaxValue),
+                OrderBy.Ping => set.ThenBy(s => pings.GetValueOrDefault(s.Id).Milliseconds ?? int.MaxValue),
                 _ => set
             };
             var list = set.ToList();
@@ -128,20 +158,23 @@ public partial class MainWindow
     {
         var grid = Columns(-1, 0, 0);
         grid.Margin = new Thickness(small ? 12 : 20, 2, small ? 12 : 22, 8);
-        var title = Columns(24, 0, 0);
-        title.ColumnDefinitions[1].Width = new GridLength(1, GridUnitType.Star);
+        var title = Columns(24, 0, -1);
         var chevron = title.Put(Symbol(closed ? "right" : "down", 16, Quiet));
         if (key == toggledGroup)
         {
             toggledGroup = null;
             if (Motion.GetEnabled(this)) Motion.Turn(chevron, closed ? 90 : -90);
         }
+        if (IsSubscriptionHeader(source))
+            title.Put(SubscriptionMonogram.Create(source!.Name, small ? 20 : 23).Space(2, 0, 9), 1);
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         var top = Columns(-1, 0); top.HorizontalAlignment = HorizontalAlignment.Left;
-        top.Put(Label(name, small ? 16 : 18, Ink, true));
+        top.Put(Label(name, small ? 16 : 18, Ink, true)).ToolTip = name;
         top.Put(Label(list.Count.ToString(), 13, Dim).Space(10, 2), 1);
         text.Children.Add(top);
-        title.Put(text, 1);
+        if (small && source?.Expiry != null)
+            text.Children.Add(SubscriptionExpiry(source));
+        title.Put(text, 2);
         var toggle = ActionButton(name, title, () =>
         {
             if (!lib.Collapsed.Add(key)) lib.Collapsed.Remove(key);
@@ -151,19 +184,40 @@ public partial class MainWindow
         });
         toggle.HorizontalContentAlignment = HorizontalAlignment.Stretch;
         toggle.Padding = new Thickness(5, 6, 6, 6);
-        toggle.Height = 43;
+        toggle.Height = small && source?.Expiry != null ? 54 : 43;
         grid.Put(toggle);
-        if (source?.Expiry != null)
-            grid.Put(SubscriptionExpiry(source).Space(8, 0, small ? 4 : 18), 1);
-        Button more = null!;
-        more = IconButton("more", L("Действия с группой"), () => SourceMenu(more, source, list));
-        grid.Put(more, 2);
+        if (!small && source?.Expiry != null)
+            grid.Put(SubscriptionExpiry(source).Space(8, 0, 12), 1);
+        grid.Put(SourceActions(source, list), 2);
         return grid;
+    }
+
+    bool IsSubscriptionHeader(Source? source) => source?.Url != null || preview && source?.Id == "cloud";
+
+    StackPanel SourceActions(Source? source, List<Server> list)
+    {
+        var bar = Row();
+        bool subscription = IsSubscriptionHeader(source);
+        if (subscription)
+        {
+            bar.Put(SourceTaskButton(source!, refresh: true));
+            bar.Put(SourceTaskButton(source!, refresh: false));
+        }
+        var label = source == null ? L("Действия с группой") : F("Действия с источником {0}", SourceTitle(source));
+        Button menu = null!;
+        menu = IconButton(subscription ? "settings" : "more", label, () => SourceMenu(menu, source, list), small ? 30 : 34);
+        if (subscription) menu.MouseEnter += (_, _) =>
+        {
+            if (Motion.GetEnabled(menu)) Motion.Turn((UIElement)menu.Content, -32);
+        };
+        bar.Put(menu);
+        return bar;
     }
     Grid Node(Server s)
     {
         bool selected = s.Id == lib.Selected, live = s.Id == active?.Id;
-        var holder = Columns(-1, 40);
+        const int menuWidth = 40;
+        var holder = Columns(-1, menuWidth);
         holder.Margin = new Thickness(small ? 10 : 21, 1, small ? 10 : 21, 1);
         holder.Height = 50; holder.Tag = s.Id;
         bool ticked = marked.Contains(s.Id);
@@ -250,7 +304,10 @@ public partial class MainWindow
         });
         click.Tag = s.Id;
         click.HorizontalContentAlignment = HorizontalAlignment.Stretch;
-        click.Padding = new Thickness(small ? 2 : 5, 0, small ? 2 : 8, 0);
+        // Keep hover and keyboard focus on the same perimeter as the selected row.
+        // The menu still receives input above the padded end of the main button.
+        int gap = small ? 2 : 8;
+        click.Padding = new Thickness(small ? 2 : 5, 0, menuWidth + gap, 0);
         click.MouseRightButtonUp += (_, e) => { NodeMenu(click, s); e.Handled = true; };
         click.PreviewMouseDoubleClick += (_, e) =>
         {
@@ -274,9 +331,10 @@ public partial class MainWindow
             src.Servers.Insert(src.Servers.IndexOf(s), moved); lib.Order = OrderBy.Manual; Render(true);
         };
         holder.Put(click);
+        Grid.SetColumnSpan(click, 2);
         if (!compact)
         {
-            double right = grid.ColumnDefinitions[4].Width.Value + grid.ColumnDefinitions[5].Width.Value + click.Padding.Right;
+            double right = grid.ColumnDefinitions[4].Width.Value + grid.ColumnDefinitions[5].Width.Value + gap;
             holder.Put(QuickFavorite(holder, s, pinSlot).Space(0, 0, right));
         }
         Button more = null!;
@@ -342,6 +400,7 @@ public partial class MainWindow
         if (targets.Length == 0 || targets.Any(s => lib.Owner(s).Url != null || Locked(s))) return;
         if (!Confirm(F("Удалить выбранные серверы ({0})?", targets.Length))) return;
         var ids = targets.Select(s => s.Id).ToHashSet();
+        foreach (var id in ids) ForgetMeasurement(id);
         foreach (var src in lib.Sources.Where(src => src.Url == null))
             src.Servers.RemoveAll(s => ids.Contains(s.Id));
         lib.Sources.RemoveAll(src => src.Url == null && src.Servers.Count == 0);
@@ -393,6 +452,7 @@ public partial class MainWindow
     }
     void KeyPressed(object sender, KeyEventArgs e)
     {
+        if (PreferencesWindow is { } prefs) { prefs.OnKey(sender, e); return; }
         if (Keyboard.Modifiers == ModifierKeys.Control)
         {
             switch (e.Key)

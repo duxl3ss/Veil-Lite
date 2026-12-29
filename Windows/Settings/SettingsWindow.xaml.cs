@@ -4,76 +4,100 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Shell;
-using System.Windows.Threading;
 using static Veil.Windows.Ui;
 using static Veil.Windows.Strings;
 
 namespace Veil.Windows;
 
-internal sealed partial class SettingsWindow : Window
+internal sealed partial class SettingsWindow : UserControl
 {
     readonly MainWindow host;
+    readonly WheelMotion wheel;
     Library draft;
-    readonly CancellationTokenSource lifetime = new();
+    bool closed;
     readonly Button[] navigation = new Button[7];
     static readonly string[] Titles = ["Общие", "Туннель", "Подписки", "Дополнительно", "Правила", "Группы", "DNS"];
     static readonly string[] Symbols = ["settings", "shield", "download", "filter", "rules", "groups", "globe"];
-    readonly double[] positions = new double[7];
+    internal static int PageCount => Titles.Length;
+    readonly double[] positions;
     bool collapsed, slim;
     internal int CurrentPage { get; private set; }
 
-    internal SettingsWindow(MainWindow owner, Library preferences)
+    internal SettingsWindow(MainWindow owner, Library preferences, int page, double[] offsets)
     {
         host = owner;
+        positions = offsets;
         draft = preferences;
         initialMode = draft.Tun;
         initialEntry = draft.Entry;
         originalGroups = draft.Routing.Groups.Select(g => g.Id).ToHashSet();
         InitializeComponent();
-        Owner = owner;
+        wheel = new WheelMotion(Scroll);
         Language = System.Windows.Markup.XmlLanguage.GetLanguage(UiCulture.IetfLanguageTag);
         FlowDirection = Appearance.Direction;
         Wordmark.FlowDirection = VersionTag.FlowDirection = FlowDirection.LeftToRight;
         Wordmark.HorizontalAlignment = VersionTag.HorizontalAlignment = HorizontalAlignment.Left;
         Shield.Data = Logo;
         VersionTag.Text = $"{App.DisplayName}  ·  {AppVersion}";
+        BackBtn.Click += (_, _) => Close();
         Fold.Click += (_, _) => { collapsed = !collapsed; ResizeSettings(); };
-        Chrome.Put(IconButton("min", L("Свернуть"), () => WindowState = WindowState.Minimized, 44));
-        var max = Chrome.Put(IconButton("max", L("Развернуть"), () =>
-            WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized, 44));
-        Chrome.Put(IconButton("close", L("Закрыть"), Close, 44));
-        foreach (Button b in Chrome.Children) b.Height = 40;
+        Chrome.Put(IconButton("min", L("Свернуть"), () => host.WindowState = WindowState.Minimized, 46));
+        Chrome.Put(IconButton("max", L("Развернуть"), () =>
+            host.WindowState = host.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized, 46));
+        Chrome.Put(IconButton("close", L("Закрыть"), host.Close, 46));
+        foreach (Button b in Chrome.Children) b.Height = 38;
         ApplyBtn.Click += (_, _) => Commit();
         CancelBtn.Click += (_, _) => Close();
-        StateChanged += (_, _) =>
-        {
-            bool full = WindowState == WindowState.Maximized;
-            Root.Margin = new Thickness(full ? 7 : 0);
-            max.Content = Symbol(full ? "restore" : "max", 16, Quiet);
-            Hint(max, L(full ? "Восстановить" : "Развернуть"));
-            SyncAnimation();
-        };
         SizeChanged += (_, _) => ResizeSettings();
-        PreviewKeyDown += OnKey;
+        IsVisibleChanged += (_, _) => SyncAnimation();
         Loaded += (_, _) =>
         {
+            if (closed) return;
+            host.StateChanged += HostStateChanged;
             SystemParameters.StaticPropertyChanged += PreferenceChanged;
             ResizeSettings();
             SyncAnimation();
+            navigation[CurrentPage].Focus();
             if (Motion.GetEnabled(this)) Motion.Reveal(Form, 6, .54, 185);
         };
-        Closed += (_, _) =>
+        Unloaded += (_, _) =>
         {
+            host.StateChanged -= HostStateChanged;
             SystemParameters.StaticPropertyChanged -= PreferenceChanged;
-            lifetime.Cancel();
             Silk.Update(WaveScene.Idle, false);
-            if (!committed) host.RestoreAppearance();
         };
-        Width = Math.Min(Width, SystemParameters.WorkArea.Width - 16);
-        Height = Math.Min(Height, SystemParameters.WorkArea.Height - 16);
         BuildNav();
-        ShowPage(0);
+        ShowPage(page);
+    }
+
+    internal void Close()
+    {
+        if (closed) return;
+        positions[CurrentPage] = Scroll.VerticalOffset;
+        closed = true;
+        Silk.Update(WaveScene.Idle, false);
+        if (!committed) host.RestoreAppearance();
+        host.DismissSettings(this);
+    }
+
+    void HostStateChanged(object? sender, EventArgs e)
+    {
+        UpdateChrome();
+        SyncAnimation();
+    }
+
+    void UpdateChrome()
+    {
+        bool full = host.WindowState == WindowState.Maximized;
+        var minimize = (Button)Chrome.Children[0];
+        var maximize = (Button)Chrome.Children[1];
+        var close = (Button)Chrome.Children[2];
+        minimize.Content = Symbol("min", 14, Ink);
+        maximize.Content = Symbol(full ? "restore" : "max", 14, Ink);
+        close.Content = Symbol("close", 14, Ink);
+        Hint(minimize, L("Свернуть"));
+        Hint(maximize, L(full ? "Восстановить" : "Развернуть"));
+        Hint(close, L("Закрыть"));
     }
 
     MessageBoxOptions DialogDirection => FlowDirection == FlowDirection.RightToLeft
@@ -86,7 +110,8 @@ internal sealed partial class SettingsWindow : Window
 
     void SyncAnimation()
     {
-        var enabled = IsVisible && WindowState != WindowState.Minimized && SystemParameters.ClientAreaAnimation && !draft.ReduceMotion;
+        var enabled = IsVisible && !closed && host.WindowState != WindowState.Minimized &&
+            SystemParameters.ClientAreaAnimation && !draft.ReduceMotion;
         Motion.SetEnabled(this, enabled);
         Silk.Update(CurrentPage switch
         {
@@ -103,18 +128,30 @@ internal sealed partial class SettingsWindow : Window
     {
         bool narrow = ActualWidth < 760;
         var compact = collapsed || narrow;
-        Fold.IsEnabled = !narrow;
-        Fold.Opacity = narrow ? .5 : 1;
+        Fold.Visibility = narrow ? Visibility.Collapsed : Visibility.Visible;
+        MiniMark.Visibility = narrow ? Visibility.Visible : Visibility.Collapsed;
         if (compact != slim)
         {
             slim = compact;
             BuildNav();
         }
-        var side = ActualWidth < 640 ? 16 : 32;
+        bool tight = ActualWidth < 640;
+        bool small = ActualWidth < 516;
+        var side = tight ? 16 : 32;
         Form.Margin = new Thickness(side, 4, side - 4, 12);
-        Heading.Margin = new Thickness(side, 20, 16, 0);
-        Heading.FontSize = ActualWidth < 640 ? 26 : 30;
-        Silk.Opacity = ActualWidth < 640 ? .35 : .72;
+        PageTitle.Margin = new Thickness(side - 8, 24, 16, 0);
+        Heading.FontSize = tight ? 26 : 30;
+        Silk.Opacity = tight ? .35 : .72;
+        FooterLayout.Margin = tight ? new Thickness(12) : new Thickness(24, 16, 24, 16);
+        Grid.SetColumnSpan(Notice, tight ? 2 : 1);
+        Grid.SetRow(FooterActions, tight ? 1 : 0);
+        Grid.SetRowSpan(FooterActions, tight ? 1 : 2);
+        Notice.Margin = tight ? new Thickness(0, 0, 0, 8) : new Thickness(0, 0, 12, 0);
+        ApplyBtn.MinWidth = small ? 96 : 120;
+        CancelBtn.MinWidth = small ? 72 : 88;
+        CancelBtn.Margin = new Thickness(0, 0, small ? 8 : 12, 0);
+        ApplyBtn.Padding = new Thickness(small ? 8 : 16, 8, small ? 8 : 16, 8);
+        CancelBtn.Padding = new Thickness(small ? 6 : 10, 6, small ? 6 : 10, 6);
     }
 
     void BuildNav()
@@ -124,11 +161,10 @@ internal sealed partial class SettingsWindow : Window
         Wordmark.Visibility = ReleaseInfo.Visibility = slim ? Visibility.Collapsed : Visibility.Visible;
         FooterCredit.Visibility = slim ? Visibility.Visible : Visibility.Collapsed;
         Fold.Content = Symbol("panel", 18, Quiet);
-        Hint((Button)Chrome.Children[0], L("Свернуть"));
-        Hint((Button)Chrome.Children[1], L(WindowState == WindowState.Maximized ? "Восстановить" : "Развернуть"));
-        Hint((Button)Chrome.Children[2], L("Закрыть"));
+        UpdateChrome();
+        Hint(BackBtn, L("Назад") + " (Esc)");
         Hint(Fold, L(slim ? "Развернуть меню" : "Свернуть меню"));
-        Title = L("Настройки") + " · " + App.DisplayName;
+        AutomationProperties.SetName(this, L("Настройки") + " · " + App.DisplayName);
         CancelBtn.Content = L("Отмена");
         ApplyBtn.Content = L("Сохранить");
         for (int i = 0; i < navigation.Length; i++)
@@ -178,7 +214,7 @@ internal sealed partial class SettingsWindow : Window
     internal void ShowPage(int page)
     {
         bool changed = page != CurrentPage;
-        positions[CurrentPage] = Scroll.VerticalOffset;
+        if (Scroll.IsLoaded) positions[CurrentPage] = Scroll.VerticalOffset;
         CurrentPage = page;
         if (changed && Nav.IsKeyboardFocusWithin) navigation[page].Focus();
         SyncAnimation();
@@ -198,6 +234,7 @@ internal sealed partial class SettingsWindow : Window
 
     void RenderPage(double offset)
     {
+        wheel.Stop();
         Form.Children.Clear();
         switch (CurrentPage)
         {
@@ -230,7 +267,7 @@ internal sealed partial class SettingsWindow : Window
         return null;
     }
 
-    void OnKey(object sender, KeyEventArgs e)
+    internal void OnKey(object sender, KeyEventArgs e)
     {
         if (Keyboard.FocusedElement is ComboBox { IsDropDownOpen: true }) return;
         if (e.Key == Key.Escape) { e.Handled = true; Close(); return; }

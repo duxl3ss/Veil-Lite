@@ -11,6 +11,8 @@ using System.Text.Json.Nodes;
 
 namespace Veil.Windows;
 
+internal readonly record struct LatencySample(int? Milliseconds, PingMode Mode);
+
 public sealed partial class VpnEngine
 {
     private readonly ISystemProxy proxy;
@@ -223,30 +225,36 @@ public sealed partial class VpnEngine
     }
 
     // The UI limits concurrency and starts probes only on explicit request.
-    public async Task<int?> PingAsync(Server server, CancellationToken token)
+    public async Task<int?> PingAsync(Server server, CancellationToken token) =>
+        (await MeasureLatencyAsync(server, token).ConfigureAwait(false)).Milliseconds;
+
+    internal async Task<LatencySample> MeasureLatencyAsync(Server server, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (ProfileParser.Endpoint(server) is not { } target) return null;
+        if (ProfileParser.Endpoint(server, out bool datagram) is not { } target) return new(null, pingMode);
+        // A TCP handshake is not a valid test of a UDP listener. Measure its host
+        // instead, without sending a VPN credential or probing unrelated ports.
+        var method = datagram ? PingMode.Icmp : pingMode;
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
         var limit = TimeSpan.FromSeconds(4);
         timeout.CancelAfter(limit);
         try
         {
-            if (pingMode == PingMode.Icmp)
+            if (method == PingMode.Icmp)
             {
                 using var ping = new Ping();
                 var reply = await ping.SendPingAsync(target.Host, limit, cancellationToken: timeout.Token).ConfigureAwait(false);
-                return reply.Status == IPStatus.Success ? (int)reply.RoundtripTime : null;
+                return new(reply.Status == IPStatus.Success ? (int)reply.RoundtripTime : null, method);
             }
             using var client = new TcpClient();
             long start = Stopwatch.GetTimestamp();
             await client.ConnectAsync(target.Host, target.Port, timeout.Token).ConfigureAwait(false);
-            return (int)Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            return new((int)Stopwatch.GetElapsedTime(start).TotalMilliseconds, method);
         }
         catch (Exception ex) when (ex is SocketException or PingException or OperationCanceledException or ArgumentException)
         {
             token.ThrowIfCancellationRequested();
-            return null;
+            return new(null, method);
         }
     }
 }

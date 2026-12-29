@@ -32,7 +32,7 @@ internal sealed partial class SettingsWindow
 
         var entries = draft.Sources.SelectMany(src => src.Servers
             .Where(s => !s.Hidden && s.Id != draft.Selected)
-            .Select(s => (s.Id, Title: $"{host.ServerTitle(s)}  ·  {src.Name}"))).ToArray();
+            .Select(s => (s.Id, Title: $"{host.ServerTitle(s)}  ·  {MainWindow.SourceTitle(src)}"))).ToArray();
         Pick(mode, "Входной сервер", "Первый узел цепочки перед выбранным сервером",
             [L("Без цепочки"), .. entries.Select(e => e.Title)],
             Array.FindIndex(entries, e => e.Id == draft.Entry) + 1,

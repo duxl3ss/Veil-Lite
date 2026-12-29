@@ -9,8 +9,8 @@
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="44" GlassFrameThickness="0" ResizeBorderThickness="6" CornerRadius="0" UseAeroCaptionButtons="False"/>
     </WindowChrome.WindowChrome>
-    <Border x:Name="Frame" Background="{DynamicResource Paper}">
-        <Grid>
+    <Grid x:Name="Frame" Background="{DynamicResource Paper}">
+        <Grid x:Name="MainContent">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
@@ -146,5 +146,7 @@
                 </Grid>
             </Border>
         </Grid>
-    </Border>
+        <ContentControl x:Name="PreferencesHost" Visibility="Collapsed" Focusable="False"
+                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+    </Grid>
 </Window>

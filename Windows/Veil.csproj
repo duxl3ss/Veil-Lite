@@ -11,7 +11,7 @@
     <Product>Veil Lite</Product>
     <Title>Veil Lite</Title>
     <DebugType>none</DebugType>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <ApplicationIcon>VeilLite.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Platforms>AnyCPU</Platforms>

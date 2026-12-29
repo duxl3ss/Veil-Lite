@@ -35,6 +35,7 @@ internal sealed class LatencyIndicator : StackPanel
             _ => (Coral, 1, F("{0} мс", milliseconds), F("Высокая задержка, {0} мс", milliseconds))
         };
         level = count;
+        if (measured && !pending) hint = (mode == PingMode.Icmp ? "ICMP" : "TCP") + " · " + hint;
         this.animate = animate && (pending || fresh && level > 0);
         this.fresh = fresh && !pending;
         Orientation = Orientation.Horizontal;

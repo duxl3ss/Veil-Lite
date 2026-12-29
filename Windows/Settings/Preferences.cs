@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using static Veil.Windows.Ui;
 using static Veil.Windows.Strings;
 
@@ -72,7 +73,7 @@ internal sealed partial class SettingsWindow
     readonly string? initialEntry;
     readonly HashSet<string> originalGroups;
     internal Library Draft => draft;
-    // The main window remains usable while a draft is open.
+    // Tray actions and in-flight work may still update the live library.
     internal void MergeLiveState(Library latest)
     {
         draft.Selected = latest.Selected;
@@ -88,7 +89,7 @@ internal sealed partial class SettingsWindow
         var section = Section("Сброс");
         var resetButton = Command(section, "Сбросить настройки", "Серверы и подписки сохранятся", "Сбросить…", () =>
         {
-            if (MessageBox.Show(this, L("Вернуть настройки по умолчанию? Серверы и подписки сохранятся."),
+            if (MessageBox.Show(host, L("Вернуть настройки по умолчанию? Серверы и подписки сохранятся."),
                 App.DisplayName, MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel, DialogDirection) != MessageBoxResult.OK) return;
             reset = true;
             RegisterLinks = null;
@@ -107,7 +108,7 @@ internal sealed partial class SettingsWindow
 
     internal void Commit()
     {
-        if (committed) return;
+        if (committed || closed) return;
         host.MergeInto(this);
         if (ValidateTunnel() is { } tunnel) { ShowPage(1); Error(tunnel); return; }
         if (ValidateRouting() is { } routes)
@@ -126,7 +127,8 @@ public partial class MainWindow
     internal bool IsPreview => preview;
     internal bool IsConnected => active != null;
     internal SettingsWindow? PreferencesWindow { get; private set; }
-    Rect? settingsBounds;
+    readonly double[] settingsOffsets = new double[SettingsWindow.PageCount];
+    double savedServerOffset;
     int lastSettingsPage;
 
     void ShowSettings(object sender, RoutedEventArgs args) => OpenSettings(PreferencesWindow?.CurrentPage ?? lastSettingsPage);
@@ -136,8 +138,7 @@ public partial class MainWindow
     {
         if (PreferencesWindow is { } existing)
         {
-            if (existing.WindowState == WindowState.Minimized) existing.WindowState = WindowState.Normal;
-            existing.Activate();
+            if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
             if (existing.CurrentPage != pane) existing.ShowPage(pane);
             return;
         }
@@ -147,29 +148,33 @@ public partial class MainWindow
             try { copy.General.LaunchAtLogin = Preferences.AtLogin(); }
             catch { Alert("Не удалось проверить автозапуск Veil Lite"); }
         }
-        var settings = new SettingsWindow(this, copy);
-        if (Application.Current is App { TestHost: true })
-        {
-            settings.ShowActivated = false;
-            settings.WindowStartupLocation = WindowStartupLocation.Manual;
-            settings.Top = settings.Left = -20000;
-        }
-        if (settingsBounds is { } rect && SystemParameters.WorkArea.IntersectsWith(rect))
-        {
-            settings.WindowStartupLocation = WindowStartupLocation.Manual;
-            settings.Left = rect.Left; settings.Top = rect.Top;
-            settings.Width = rect.Width; settings.Height = rect.Height;
-        }
-        PreferencesWindow = settings;
-        settings.Closed += (_, _) =>
-        {
-            lastSettingsPage = settings.CurrentPage;
-            settingsBounds = settings.RestoreBounds;
-            PreferencesWindow = null;
-            if (IsVisible) Settings.Focus();
-        };
-        settings.Show();
-        if (pane != 0) settings.ShowPage(pane);
+        savedServerOffset = ServerScroller(Rows)?.VerticalOffset ?? 0;
+        PreferencesWindow = new SettingsWindow(this, copy, pane, settingsOffsets);
+        MainContent.Visibility = Visibility.Hidden;
+        PreferencesHost.Content = PreferencesWindow;
+        PreferencesHost.Visibility = Visibility.Visible;
+        PreferencesHost.UpdateLayout();
+    }
+
+    internal void DismissSettings(SettingsWindow settings)
+    {
+        if (PreferencesWindow != settings) return;
+        lastSettingsPage = settings.CurrentPage;
+        PreferencesWindow = null;
+        PreferencesHost.Visibility = Visibility.Collapsed;
+        PreferencesHost.Content = null;
+        MainContent.Visibility = Visibility.Visible;
+        if (IsVisible) Settings.Focus();
+        // Applying a theme or language can replace the virtualized ItemsSource.
+        ServerScroller(Rows)?.ScrollToVerticalOffset(savedServerOffset);
+    }
+
+    static ScrollViewer? ServerScroller(DependencyObject node)
+    {
+        if (node is ScrollViewer scroll) return scroll;
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++)
+            if (ServerScroller(VisualTreeHelper.GetChild(node, i)) is { } child) return child;
+        return null;
     }
 
     internal string? ApplySettings(SettingsWindow dialog, bool reset)
@@ -225,7 +230,7 @@ public partial class MainWindow
         if (lib.PingMode != next.PingMode || lib.Entry != next.Entry || lib.Tunnel != next.Tunnel)
         {
             testing?.Cancel();
-            if (!preview) pings.Clear();
+            if (!preview) ClearMeasurements();
         }
         Preferences.Copy(next, lib);
         lib.Group = next.Group; lib.Order = next.Order;

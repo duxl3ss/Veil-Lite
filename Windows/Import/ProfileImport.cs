@@ -70,9 +70,29 @@ public static class ProfileImport
         return Reconcile(source, update);
     }
 
-    // An edit may have completed while the provider was responding.
-    internal static Source MergePreferences(Source requested, Source latest, Source updated) =>
-        latest.Url == requested.Url ? updated with { Pinned = latest.Pinned } : latest;
+    // Reconcile already applied the preferences from the request snapshot. Reapply
+    // local edits by stable ID only when the user changed a row during the request.
+    internal static Source MergePreferences(Source requested, Source latest, Source updated)
+    {
+        if (latest.Url != requested.Url) return latest;
+        var servers = updated.Servers;
+        if (!requested.Servers.SequenceEqual(latest.Servers))
+        {
+            var live = latest.Servers.ToDictionary(server => server.Id);
+            servers = servers.Select(server => live.TryGetValue(server.Id, out var saved)
+                ? ApplyPreferences(server, saved) : server).ToList();
+        }
+        return updated with { Pinned = latest.Pinned, Name = latest.Name, Servers = servers };
+    }
+
+    static Server ApplyPreferences(Server incoming, Server saved) => incoming with
+    {
+        Id = saved.Id,
+        Tags = saved.Tags,
+        Alias = saved.Alias,
+        Pinned = saved.Pinned,
+        Hidden = saved.Hidden
+    };
 
     // Two passes, in provider order, as in NodeReconciler. Match every stable endpoint
     // before matching moved endpoints by name. Never give one id to two new entries.
@@ -96,14 +116,7 @@ public static class ProfileImport
                     !remaining.TryDequeue(out var old)) continue;
                 matched[i] = true;
                 claimed.Add(old.Id);
-                result[i] = result[i] with
-                {
-                    Id = old.Id,
-                    Tags = old.Tags,
-                    Alias = old.Alias,
-                    Pinned = old.Pinned,
-                    Hidden = old.Hidden
-                };
+                result[i] = ApplyPreferences(result[i], old);
             }
         }
     }

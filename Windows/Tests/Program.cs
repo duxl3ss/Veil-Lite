@@ -75,6 +75,26 @@ internal static class Program
                 throw new Exception("Vault round trip");
             if (System.Text.Encoding.UTF8.GetString(File.ReadAllBytes(path)).Contains("do-not-store-plain"))
                 throw new Exception("Plaintext in profile store");
+            lib.Collapsed.Add("cloud");
+            lib.Order = OrderBy.Ping;
+            lib.LastReleaseCheck = DateTimeOffset.UtcNow;
+            var firstWrite = vault.SaveAsync(lib);
+            lib.Sources[0].Servers.Clear();
+            lib.Collapsed.Clear();
+            firstWrite.GetAwaiter().GetResult();
+            var snapshot = vault.Load();
+            if (snapshot.All.Count() != 6 || !snapshot.Collapsed.Contains("cloud") ||
+                snapshot.Order != OrderBy.Ping || snapshot.LastReleaseCheck != lib.LastReleaseCheck)
+                throw new Exception("Save must capture the state at the time of selection");
+            var writes = Enumerable.Range(0, 20).Select(i =>
+            {
+                snapshot.Selected = i.ToString();
+                return vault.SaveAsync(snapshot);
+            }).ToArray();
+            snapshot.Selected = "DE";
+            vault.Save(snapshot);
+            Task.WhenAll(writes).GetAwaiter().GetResult();
+            if (vault.Load().Selected != "DE") throw new Exception("Older save replaced the final selection");
             File.WriteAllBytes(path, [0, 1, 2, 3]);
             try { vault.Load(); throw new Exception("Corrupt vault accepted"); }
             catch (System.Security.Cryptography.CryptographicException) { }

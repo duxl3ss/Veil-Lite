@@ -23,7 +23,7 @@ internal static class ServerFacets
     };
     static readonly ConditionalWeakTable<Server, string[]> Derived = new();
 
-    internal static string Country(Library lib, Server server) => server.Country;
+    internal static string Country(Library lib, Server server) => server.DisplayCountry;
 
     internal static IEnumerable<string> Tags(Server server, bool automatic) =>
         automatic ? Derived.GetValue(server, Generate) : server.Tags;
@@ -152,7 +152,11 @@ public partial class MainWindow
             {
                 var title = Label(SourceTitle(item), 13, item == source ? Ice : Quiet);
                 title.MaxWidth = small ? 108 : 184;
-                Tab(chips, SourceTitle(item), item.Pinned ? Row(Symbol("star", 14, Amber).Space(0, 0, 6), title) : title,
+                var tab = Row();
+                if (item.Pinned) tab.Put(Symbol("star", 14, Amber).Space(0, 0, 6));
+                if (IsSubscriptionHeader(item)) tab.Put(SubscriptionMonogram.Create(item.Name, 16).Space(0, 0, 6));
+                tab.Put(title);
+                Tab(chips, SourceTitle(item), tab,
                     item == source, () => sourceTab = item.Id);
             }
         }
@@ -171,10 +175,13 @@ public partial class MainWindow
     {
         var card = Columns(-1, 0, 0, 0).Space(small ? 14 : 24, 4, small ? 14 : 24, 12);
         var text = card.Put(new StackPanel { VerticalAlignment = VerticalAlignment.Center });
-        text.Put(Label(SourceTitle(source), 16, Ink, true));
+        var heading = text.Put(Columns(0, -1));
+        if (IsSubscriptionHeader(source)) heading.Put(SubscriptionMonogram.Create(source.Name, 20).Space(0, 0, 8));
+        heading.Put(Label(SourceTitle(source), 16, Ink, true), 1).ToolTip = SourceTitle(source);
         string kind = L(source.Url == null ? "Вручную" : "Подписка");
         text.Put(Label($"{kind}  ·  {shown} / {source.Servers.Count}", 13, Quiet).Space(0, 4));
-        if (source.Expiry != null)
+        if (small && source.Expiry != null) text.Put(SubscriptionExpiry(source));
+        else if (source.Expiry != null)
             card.Put(SubscriptionExpiry(source).Space(8, 0, 8), 1);
         var pin = card.Put(IconButton("star", L(source.Pinned ? "Открепить источник" : "Закрепить источник"), () =>
         {
@@ -185,9 +192,7 @@ public partial class MainWindow
             Fabric.React(WaveAction.Save);
         }), 2);
         if (source.Pinned) pin.Content = Symbol("star", 18, Amber);
-        Button more = null!;
-        more = IconButton("more", F("Действия с источником {0}", SourceTitle(source)), () => SourceMenu(more, source, source.Servers));
-        card.Put(more, 3);
+        card.Put(SourceActions(source, source.Servers), 3);
         card.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         card.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         var controls = card.Put(new WrapPanel().Space(0, 8), 0, 1);
@@ -203,20 +208,16 @@ public partial class MainWindow
                 g.Balance && g.Countries.Length == 0 && g.Tags.Length == 0 && g.Protocols.Length == 0 && g.Search.Length == 0);
             if (existing == null)
             {
-                string name = source.Name;
+                string name = SourceTitle(source);
                 int index = 2;
                 while (lib.Routing.Groups.Any(g => g.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
-                    name = $"{source.Name} ({index++})";
+                    name = $"{SourceTitle(source)} ({index++})";
                 lib.Routing.Groups.Add(new RouteGroup { Name = name, Balance = true, Automatic = true, Sources = [source.Id] });
                 Save();
                 Fabric.React(WaveAction.Save);
             }
             OpenSettings(5);
         });
-        if (source.Url != null)
-        {
-            ActionLink("Обновить", () => _ = Refresh([source]));
-        }
         ActionLink("Сведения", () => Info(source));
         return card;
     }

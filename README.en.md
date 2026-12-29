@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/duxl3ss/Veil-Lite/releases/latest"><img src="docs/badges/version.svg" alt="Release v0.1.0"></a>
+  <a href="https://github.com/duxl3ss/Veil-Lite/releases/latest"><img src="docs/badges/version.svg" alt="Release v0.1.1"></a>
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="License GPL v3"></a>
   <a href="Windows/Veil.csproj"><img src="docs/badges/runtime.svg" alt=".NET 10"></a>
   <a href="Windows/README.md"><img src="docs/badges/windows.svg" alt="Windows x64"></a>
@@ -28,6 +28,7 @@
 <p align="center">
   <a href="README.en.md">English</a> ·
   <a href="README.md">Русский</a> ·
+  <a href="https://github.com/duxl3ss/Veil-Lite/releases/tag/v0.1.1">What’s new in 0.1.1</a> ·
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
@@ -45,18 +46,22 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/main-dark.png">
-    <img src="docs/images/veil-lite.gif" width="872" alt="Checking latency, filtering for VLESS, selecting Frankfurt and enabling RUS in Tunnel settings">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/main-dark-en.png">
+    <img src="docs/images/veil-lite-en.gif" width="872" alt="Checking one subscription’s latency, filtering for VLESS, selecting Frankfurt and enabling RUS in the same window">
   </picture>
   <br>
-  <sub>Preview mode · The servers and ping times are examples. The VPN is disconnected. · <a href="docs/images/veil-lite.gif">Watch the GIF</a></sub>
+  <sub>Preview mode · The servers and ping times are examples. The VPN is disconnected. · <a href="docs/images/veil-lite-en.gif">Watch the GIF</a></sub>
 </p>
+
+**New in 0.1.1** — refresh a subscription, check its latency or open its settings from the buttons next to its name. Click again to stop a refresh or test. Press <kbd>Ctrl</kbd> + <kbd>,</kbd> to open settings in the same window. Your place in the server list is preserved.
 
 ## Quick start
 
 1. [Download the Windows x64 ZIP](https://github.com/duxl3ss/Veil-Lite/releases/latest/download/Veil-Lite-win-x64.zip) and install [.NET Desktop Runtime 10 x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) if needed. Extract the entire archive into its own folder and run `VeilLite.exe`.
 2. Click **Add** or press <kbd>Ctrl</kbd> + <kbd>N</kbd>. Paste a configuration, open a file, scan a QR code or confirm an HTTPS subscription URL.
 3. Choose a server and a connection mode, then click **Connect**.
+
+**Updating from 0.1.0.** Disconnect the VPN, quit Veil Lite from the system tray and extract the entire ZIP into the existing folder, replacing the old files. Start the app under the same Windows account to keep your profiles and settings.
 
 **Proxy** works with apps that use the Windows system proxy settings. Other apps may connect directly.
 
@@ -66,11 +71,13 @@ To explore the app with sample profiles, run `Preview.cmd`. To go straight to se
 
 | Dark theme | Light theme |
 | :---: | :---: |
-| [![Server list, protocols and ping times in the dark theme](docs/images/main-dark.png)](docs/images/main-dark.png) | [![Frankfurt selected with the RUS indicator visible in the light theme](docs/images/main-light.png)](docs/images/main-light.png) |
+| [![Server list, protocols and ping times in the dark theme](docs/images/main-dark-en.png)](docs/images/main-dark-en.png) | [![Frankfurt selected with the RUS indicator visible in the light theme](docs/images/main-light-en.png)](docs/images/main-light-en.png) |
 
 ## Privacy
 
 Veil Lite does not count active installations, send your device ID to your provider or upload diagnostics. Ping results, session duration and the status log stay on your device. Windows DPAPI protects your profiles in `%LOCALAPPDATA%\VeilLite\profiles.dat` under your Windows account.
+
+While connecting and connected, the wave reacts to playback volume. Windows supplies only a numeric level. Veil Lite does not access the microphone or record audio. Turn on **Settings → General → Reduce motion** to disable the effect.
 
 <details>
 <summary><strong>When the client uses the network and what the recipient can see</strong></summary>
@@ -79,7 +86,7 @@ Veil Lite does not count active installations, send your device ID to your provi
 | :--- | :--- |
 | Checking for updates | By default, the client checks GitHub for the [latest release](https://github.com/duxl3ss/Veil-Lite/releases/latest) once a day. GitHub sees the request’s source IP. You can turn off **Check for updates on GitHub** in **Settings → General**. |
 | Importing or refreshing a subscription | At your request, the client contacts the HTTPS URL you confirmed. It bypasses the system HTTP proxy, sends no cookies and follows no redirects. The provider sees the source IP and the URL, including your subscription token. |
-| Checking latency | When you start a ping test, the client contacts the servers over TCP or ICMP. Direct probes reveal your IP to the server operator. |
+| Checking latency | When you start a test, the client contacts the servers over TCP or ICMP. Hysteria2, TUIC and WireGuard use ICMP to measure host latency. The server operator sees your IP. |
 | Connecting | The client contacts the selected servers and DNS resolvers. Your routing rules determine where traffic goes. Auto-connect is off by default. |
 
 An update check sends one `HEAD` request and reads the `Location` header without following the redirect. The request excludes the client version, installation ID and profiles. Veil Lite shows a notification when a new release is available. You choose when to download and install it.
@@ -89,7 +96,7 @@ An update check sends one `HEAD` request and reads the `Location` header without
 ## Performance
 
 - You can **browse servers at startup**. The network core launches when you connect.
-- To keep **large lists** responsive, the interface reuses rows as you scroll. Ping tests run without spawning a separate process for each server.
+- To keep **large lists** responsive, the interface reuses rows as you scroll. Selecting a server while disconnected updates only the previous and new rows. Routine profile saves run in the background.
 - **Minimizing the window** pauses the wave animation and the on-screen timer. Your connection stays active.
 - You control when to **refresh subscriptions and check latency**. The client does not contact external services to check your IP, country or speed.
 
@@ -108,7 +115,7 @@ For example, you can reach Gosuslugi, the Federal Tax Service or Russian Railway
 
 | Tunnel and RUS | Custom rules |
 | :---: | :---: |
-| [![RUS toggle and notice about direct connections](docs/images/rus.png)](docs/images/rus.png) | [![Choosing a default route and adding custom rules](docs/images/rules.png)](docs/images/rules.png) |
+| [![RUS toggle and notice about direct connections](docs/images/rus-en.png)](docs/images/rus-en.png) | [![Choosing a default route and adding custom rules](docs/images/rules-en.png)](docs/images/rules-en.png) |
 
 ## Building from source
 

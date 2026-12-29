@@ -91,9 +91,25 @@ internal sealed partial class SettingsWindow
         Divide(section);
         var grid = section.Put(Columns(-1, 0));
         grid.MinHeight = 56;
-        grid.Put(Description(title, hint).Space(0, 12, 16, 12));
+        var description = grid.Put(Description(title, hint).Space(0, 12, 16, 12));
         control.VerticalAlignment = VerticalAlignment.Center;
         grid.Put(control.Space(0, 8, 0, 8), 1);
+        grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        // Reflow the existing controls so a resize never discards edits or focus.
+        grid.SizeChanged += (_, e) =>
+        {
+            if (!e.WidthChanged) return;
+            bool stack = e.NewSize.Width < 360 && control is not TextBox { Width: <= 128 };
+            if (stack == (Grid.GetRow(control) == 1)) return;
+            Grid.SetRow(control, stack ? 1 : 0);
+            Grid.SetColumn(control, stack ? 0 : 1);
+            Grid.SetColumnSpan(control, stack ? 2 : 1);
+            Grid.SetColumnSpan(description, stack ? 2 : 1);
+            description.Margin = stack ? new Thickness(0, 12, 0, 0) : new Thickness(0, 12, 16, 12);
+            if (control is ComboBox) control.Width = stack ? double.NaN : 212;
+            else control.HorizontalAlignment = stack ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
+        };
         Identify(control, title, hint);
     }
 

@@ -17,7 +17,7 @@ public partial class MainWindow : Window
     readonly bool preview;
     readonly Vault vault = Vault.Default;
     readonly VpnEngine engine = new();
-    readonly Dictionary<string, int?> pings = [];
+    readonly Dictionary<string, LatencySample> pings = [];
     // Keep keys and arguments separate so existing entries follow language changes.
     sealed record LogEntry(DateTime Time, string Key, object?[] Arguments)
     {
@@ -75,7 +75,7 @@ public partial class MainWindow : Window
         if (preview)
         {
             int[] delays = [24, 32, 41, 76, 182, 386];
-            foreach (var pair in lib.All.Zip(delays)) pings[pair.First.Id] = pair.Second;
+            foreach (var pair in lib.All.Zip(delays)) pings[pair.First.Id] = new(pair.Second, lib.PingMode);
         }
         Rows.PreviewKeyDown += ListKeys;
         Loaded += LoadWindow;
@@ -113,6 +113,7 @@ public partial class MainWindow : Window
     {
         if (started) return;
         started = true;
+        if (ServerScroller(Rows) is { } list) _ = new WheelMotion(list);
         SystemParameters.StaticPropertyChanged += SystemPreferencesChanged;
         SyncMotion();
         if (preview) return;
@@ -144,7 +145,7 @@ public partial class MainWindow : Window
             var servers = new Forms.ToolStripMenuItem(L("Серверы"));
             foreach (var s in lib.All.Where(s => !s.Hidden).OrderByDescending(s => s.Pinned).Take(50))
             {
-                var item = new Forms.ToolStripMenuItem(s.Title.Replace("&", "&&")) { Checked = s.Id == lib.Selected };
+                var item = new Forms.ToolStripMenuItem(ServerTitle(s).Replace("&", "&&")) { Checked = s.Id == lib.Selected };
                 item.Click += (_, _) => SelectServer(s);
                 servers.DropDownItems.Add(item);
             }
@@ -160,10 +161,14 @@ public partial class MainWindow : Window
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
         Activate();
     }
-    void Save()
+    async void Save()
     {
         if (preview) return;
-        try { vault.Save(lib); }
+        try
+        {
+            if (exiting) vault.Save(lib);
+            else await vault.SaveAsync(lib);
+        }
         catch { Alert("Не удалось сохранить данные профиля в Windows"); }
     }
     void Render(bool persist = false)
@@ -325,11 +330,15 @@ public partial class MainWindow : Window
     void SelectServer(Server server)
     {
         if (Busy) return;
-        marked.Clear();
         if (server.Id == lib.Entry) { Alert("Выберите разные серверы для входа и выхода"); return; }
         if (active != null && active.Id != server.Id) { _ = Start(server); return; }
+        bool resetMarks = marked.Count > 0;
+        if (lib.Selected == server.Id && !resetMarks) return;
+        marked.Clear();
         if (lib.Selected != server.Id) Fabric.React(WaveAction.Select);
-        lib.Selected = server.Id; Render(true);
+        lib.Selected = server.Id;
+        if (resetMarks) Render(true);
+        else { Save(); RefreshSelection(); }
     }
     async void Toggle(object sender, RoutedEventArgs args)
     {
@@ -379,6 +388,7 @@ public partial class MainWindow : Window
     bool quit;
     async void ClosingApp(object? sender, CancelEventArgs e)
     {
+        PreferencesWindow?.Close();
         if (allowClose || preview)
         {
             testing?.Cancel();
@@ -386,7 +396,7 @@ public partial class MainWindow : Window
             return;
         }
         e.Cancel = true;
-        if (!quit && lib.Tray && lib.General.ShowTray) { PreferencesWindow?.Close(); Hide(); return; }
+        if (!quit && lib.Tray && lib.General.ShowTray) { Hide(); return; }
         if (exiting) return;
         exiting = true; IsEnabled = false;
         SyncReleases();

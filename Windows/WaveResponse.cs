@@ -22,14 +22,14 @@ internal sealed class WaveResponse
     static Pose Base(WaveScene scene) => scene switch
     {
         WaveScene.Tunnel => new(.75, .91, 24, new(129, 128, 248)),
-        WaveScene.Starting => new(2.35, .63, -32, new(60, 186, 255)),
-        WaveScene.Switching => new(2.75, 1.12, 38, new(92, 176, 255)),
-        WaveScene.Connected => new(1.03, 1.08, -8, new(30, 200, 201)),
-        WaveScene.ConnectedTun => new(1.14, 1.04, 19, new(54, 194, 240)),
+        WaveScene.Starting => new(1.58, .77, -26, new(60, 186, 255)),
+        WaveScene.Switching => new(1.82, 1.09, 31, new(92, 176, 255)),
+        WaveScene.Connected => new(.75, 1.03, -8, new(30, 200, 201)),
+        WaveScene.ConnectedTun => new(.84, 1.01, 19, new(54, 194, 240)),
         WaveScene.Stopping => new(.48, .54, -22, new(138, 155, 190)),
-        WaveScene.Testing => new(2.07, .78, 35, new(54, 211, 176)),
-        WaveScene.Refreshing => new(1.5, .82, -28, new(99, 164, 242)),
-        _ => new(.65, 1, 0, new(72, 143, 255))
+        WaveScene.Testing => new(1.28, .84, 28, new(54, 211, 176)),
+        WaveScene.Refreshing => new(1.19, .85, -24, new(99, 164, 242)),
+        _ => new(.52, 1, 0, new(72, 143, 255))
     };
 
     internal WaveScene Scene { get; private set; }
@@ -85,19 +85,29 @@ internal sealed class WaveResponse
         timeLeft = duration;
     }
 
-    internal void Advance(double seconds)
+    internal void Advance(double seconds, PlaybackPulse.Sample pulse = default)
     {
         sceneAge += seconds;
         var target = Base(Scene);
+        double accent = .35 * pulse.Level + .65 * pulse.Beat;
+        if (accent > 0)
+        {
+            target = new Pose(target.Speed + .8 * accent,
+                target.Height + .24 * accent, target.Twist + 25 * accent,
+                Vector3.Lerp(target.Tint, new(177, 235, 255), (float)(accent * .42)));
+        }
         if (timeLeft > 0)
         {
             double t = timeLeft / duration;
             target = target.Blend(action, t * (2 - t));
             timeLeft = Math.Max(0, timeLeft - seconds);
         }
-        double approach = 1 - Math.Exp(-seconds * (timeLeft > 0 ? 13 : 7));
+        double approach = 1 - Math.Exp(-seconds * (timeLeft > 0 || accent > 0 ? 11 : 6));
+        double priorSpeed = Current.Speed;
         Current = Current.Blend(target, approach);
-        Phase = (Phase + seconds * Current.Speed) % Math.Tau;
-        Ripple = timeLeft > 0 ? Math.Sin(Math.PI * timeLeft / duration) * action.Twist : 0;
+        Phase = (Phase + seconds * (priorSpeed + Current.Speed) * .5) % Math.Tau;
+        double impulse = timeLeft > 0 ? Math.Sin(Math.PI * timeLeft / duration) * action.Twist : 0;
+        Ripple += (impulse + 28 * pulse.Beat - Ripple) * (1 - Math.Exp(-seconds * 20));
+        if (Math.Abs(Ripple) < .001) Ripple = 0;
     }
 }
