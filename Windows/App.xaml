@@ -1,3 +1,4 @@
+<!-- Veil Lite UI: designed by duxl3ss. GPLv3 §7(b,c): see ../LICENSE-DESIGN.md. -->
 <Application x:Class="Veil.Windows.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:Veil.Windows" ShutdownMode="OnMainWindowClose">
 <Application.Resources>
     <ResourceDictionary>

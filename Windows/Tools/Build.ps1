@@ -63,7 +63,8 @@ try {
     }
     & $dotnet publish Windows/Veil.csproj -c Release --no-restore --no-self-contained -o $output -p:DebugType=None
     if ($LASTEXITCODE) { throw 'Publish failed.' }
-    foreach ($item in @('VeilLite.exe','Veil.Tunnel.exe','Veil.Tunnel.dll','veil-core.exe','wintun.dll','Wintun-LICENSE.txt')) {
+    foreach ($item in @('VeilLite.exe','Veil.Tunnel.exe','Veil.Tunnel.dll','veil-core.exe','wintun.dll','Wintun-LICENSE.txt',
+                        'Licenses/LICENSE','Licenses/LICENSE-DESIGN.md','Licenses/THIRD_PARTY_LICENSES.txt','Licenses/TRADEMARKS.md')) {
         if (!(Test-Path -LiteralPath (Join-Path $output $item))) { throw "Missing $item" }
     }
     $zip = "$output.zip"

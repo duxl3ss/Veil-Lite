@@ -12,6 +12,28 @@ namespace Veil.Windows.Tests;
 
 public static class WindowTests
 {
+    internal static void CheckDesignCredit(SettingsWindow dialog)
+    {
+        dialog.UpdateLayout();
+        var credit = Visuals<TextBlock>(dialog.Root)
+            .Single(t => t.IsVisible && t.Text == "designed by duxl3ss");
+        Rect Bounds(FrameworkElement element) =>
+            element.TransformToAncestor(dialog.Root).TransformBounds(new Rect(element.RenderSize));
+        var rect = Bounds(credit);
+        bool Overlaps(FrameworkElement element)
+        {
+            var intersection = Rect.Intersect(rect, Bounds(element));
+            return intersection.Width > 0 && intersection.Height > 0;
+        }
+        Check(credit.FlowDirection == FlowDirection.LeftToRight && credit.Opacity == 1 &&
+              credit.Foreground is SolidColorBrush { Color.A: 255 } && credit.FontSize >= 11 &&
+              credit.ActualWidth >= 90 && credit.ActualHeight >= credit.FontSize &&
+              new Rect(dialog.Root.RenderSize).Contains(rect) &&
+              dialog.Root.ActualHeight - rect.Bottom < 64 &&
+              !Overlaps(dialog.ApplyBtn) && !Overlaps(dialog.CancelBtn) && !Overlaps(dialog.Notice),
+              "Readable design credit in Settings, clear of notices and action buttons");
+    }
+
     public static void Run()
     {
         Strings.Set("ru");
@@ -206,6 +228,7 @@ public static class WindowTests
                 {
                     dialog.ShowPage(page);
                     Layout(dialog);
+                    CheckDesignCredit(dialog);
                     Check(dialog.Form.Children.Count > 0 && dialog.CurrentPage == page &&
                         dialog.ApplyBtn.IsVisible && dialog.Scroll.ViewportWidth > 360, $"Page {page}, width {width}");
                     if (width == 904 || page is 0 or 1 or 3) Capture($"settings-{page}-{width}");
@@ -240,15 +263,22 @@ public static class WindowTests
             Layout(dialog);
             Click(Buttons(dialog.Form).First(b => AutomationProperties.GetName(b) == "Светлая"));
             Check(Appearance.Light && profiles.General.Theme == ClientTheme.Dark, "Theme is previewed before commit");
+            CheckDesignCredit(dialog);
             Capture("settings-light");
             Click(Buttons(dialog.Form).First(b => AutomationProperties.GetName(b) == "AMOLED"));
             Check(Appearance.Active == ClientTheme.Amoled, "AMOLED preview");
+            CheckDesignCredit(dialog);
             Click(dialog.Fold);
             Check(dialog.Rail.ActualWidth < 80, "Collapse settings sidebar");
+            CheckDesignCredit(dialog);
             Click(dialog.Fold);
+            dialog.Width = dialog.MinWidth;
+            Layout(dialog);
+            CheckDesignCredit(dialog);
             dialog.Width = 548;
             dialog.FontSize *= 1.25;
             Layout(dialog);
+            CheckDesignCredit(dialog);
             Check(dialog.ApplyBtn.ActualWidth >= 120 && dialog.Scroll.ViewportWidth > 368, "Compact settings at 125 percent");
             dialog.ShowPage(1);
             Layout(dialog);
@@ -264,6 +294,8 @@ public static class WindowTests
             Click(dialog.ApplyBtn);
             Check(dialog.IsVisible && dialog.Notice.Text.Length > 0 && profiles.Mtu == 1500 &&
                 !profiles.Routing.RusDirect && dialog.Draft.Routing.RusDirect, "Invalid MTU also prevents a partial RUS commit");
+            CheckDesignCredit(dialog);
+            Capture("settings-invalid-mtu");
             dialog.Draft.Mtu = 1440;
             dialog.Draft.PingMode = PingMode.Icmp;
             dialog.Draft.General.CheckForReleases = false;

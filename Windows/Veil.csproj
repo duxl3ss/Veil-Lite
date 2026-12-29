@@ -30,7 +30,8 @@
     <Content Include="../Core/LICENSE" Link="Licenses/Core-LICENSE.txt" CopyToOutputDirectory="PreserveNewest"/>
     <Content Include="Rus/*.md;Rus/*-LICENSE.txt;Fonts/SOURCES.md" Link="Licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
     <Content Include="Fonts/*-OFL.txt" Link="Licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
-    <Content Include="../LICENSE;../THIRD_PARTY_LICENSES.txt" Link="Licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
+    <Content Include="../LICENSE;../LICENSE-DESIGN.md;../THIRD_PARTY_LICENSES.txt;../TRADEMARKS.md"
+             Link="Licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
     <Content Include="Tools/Preview.cmd" Link="Preview.cmd" CopyToOutputDirectory="PreserveNewest"/>
     <Content Include="Tools/Settings.cmd" Link="Settings.cmd" CopyToOutputDirectory="PreserveNewest"/>
     <Content Include="README.md" CopyToOutputDirectory="PreserveNewest"/>

@@ -1,3 +1,4 @@
+// Veil Lite UI: designed by duxl3ss. GPLv3 §7(b,c): see ../../LICENSE-DESIGN.md.
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -120,7 +121,8 @@ internal sealed partial class SettingsWindow : Window
     {
         Nav.Children.Clear();
         Rail.Width = new GridLength(slim ? 68 : 212);
-        Wordmark.Visibility = VersionTag.Visibility = slim ? Visibility.Collapsed : Visibility.Visible;
+        Wordmark.Visibility = ReleaseInfo.Visibility = slim ? Visibility.Collapsed : Visibility.Visible;
+        FooterCredit.Visibility = slim ? Visibility.Visible : Visibility.Collapsed;
         Fold.Content = Symbol("panel", 18, Quiet);
         Hint((Button)Chrome.Children[0], L("Свернуть"));
         Hint((Button)Chrome.Children[1], L(WindowState == WindowState.Maximized ? "Восстановить" : "Развернуть"));

@@ -1,3 +1,4 @@
+<!-- Veil Lite UI: designed by duxl3ss. GPLv3 §7(b,c): see ../../LICENSE-DESIGN.md. -->
 <Window x:Class="Veil.Windows.SettingsWindow" x:ClassModifier="internal"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -8,6 +9,14 @@
         <WindowChrome CaptionHeight="44" GlassFrameThickness="0" ResizeBorderThickness="6" CornerRadius="0" UseAeroCaptionButtons="False"/>
     </WindowChrome.WindowChrome>
     <Window.Resources>
+        <Style x:Key="DesignCredit" TargetType="TextBlock">
+            <Setter Property="Text" Value="designed by duxl3ss"/>
+            <Setter Property="FlowDirection" Value="LeftToRight"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
         <Style TargetType="ComboBoxItem">
             <Setter Property="Foreground" Value="{DynamicResource Text}"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -78,7 +87,10 @@
                     </StackPanel>
                     <Button x:Name="Fold" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="0" Width="36" Height="36" WindowChrome.IsHitTestVisibleInChrome="True"/>
                 </Grid>
-                <TextBlock x:Name="VersionTag" DockPanel.Dock="Bottom" Foreground="{DynamicResource Dim}" FontSize="12" Margin="24,16,8,24"/>
+                <StackPanel x:Name="ReleaseInfo" DockPanel.Dock="Bottom" Margin="24,16,8,20">
+                    <TextBlock x:Name="VersionTag" Foreground="{DynamicResource Dim}" FontSize="12"/>
+                    <TextBlock x:Name="SidebarCredit" Style="{StaticResource DesignCredit}" Margin="0,4,0,0"/>
+                </StackPanel>
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
                     <Grid Margin="12,4,12,16">
                         <Border x:Name="Selection" VerticalAlignment="Top" Background="{DynamicResource Selection}" CornerRadius="8" Height="40" IsHitTestVisible="False">
@@ -126,7 +138,10 @@
                         <Button x:Name="CancelBtn" MinWidth="88" Height="40" Margin="0,0,12,0"/>
                         <Button x:Name="ApplyBtn" MinWidth="120" Height="40" Style="{StaticResource White}"/>
                     </StackPanel>
-                    <TextBlock x:Name="Notice" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="13" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" Margin="0,0,12,0"/>
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock x:Name="Notice" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="13" AutomationProperties.LiveSetting="Polite"/>
+                        <TextBlock x:Name="FooterCredit" Style="{StaticResource DesignCredit}" Visibility="Collapsed"/>
+                    </StackPanel>
                 </DockPanel>
             </Border>
         </Grid>

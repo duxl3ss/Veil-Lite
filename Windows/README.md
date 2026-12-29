@@ -27,6 +27,12 @@
 
 Исходники этой сборки и инструкция по сборке доступны в [репозитории форка](https://github.com/duxl3ss/Veil-Lite). Это независимая модификация Veil. Лицензии находятся в папке Licenses и рядом с Wintun.
 
+## Авторство дизайна
+
+Оригинальный дизайн Veil Lite · `designed by duxl3ss`
+
+При распространении производной версии сохраняйте эту подпись в нижнем углу настроек. Условия по § 7(b) и § 7(c) GNU GPLv3 находятся в [LICENSE-DESIGN.md](https://github.com/duxl3ss/Veil-Lite/blob/main/LICENSE-DESIGN.md). В сборке для Windows они лежат рядом с текстом GNU GPL в папке `Licenses`.
+
 ## Источники данных RUS
 
 - IP Geolocation by [DB-IP](https://db-ip.com/). Из [IP to Country Lite](https://db-ip.com/db/download/ip-to-country-lite) за декабрь 2026 года выбраны диапазоны RU, объединены соседние интервалы и выполнено точное преобразование в CIDR. Условия использования приведены в [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

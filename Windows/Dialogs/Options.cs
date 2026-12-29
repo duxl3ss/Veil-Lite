@@ -1,3 +1,4 @@
+// Veil Lite UI: designed by duxl3ss. GPLv3 §7(b,c): see ../../LICENSE-DESIGN.md.
 using System.Net;
 using System.Runtime.InteropServices;
 using System.Windows;

@@ -132,6 +132,7 @@ internal static class LocalizationTests
                 dialog.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
                 dialog.UpdateLayout();
                 Check(Strings.Current == code && dialog.Draft.General.Language == code, "selection");
+                WindowTests.CheckDesignCredit(dialog);
                 Check(dialog.ApplyBtn.Content as string == Strings.L("Сохранить") && dialog.Heading.Text == Strings.L("Общие"),
                     "settings chrome");
                 Check(LanguagePicker().Items.Count == Strings.Languages.Length + 1, "all choices including system");

@@ -7,6 +7,10 @@ internal static class PackageTests
 {
     internal static void Run()
     {
+        var terms = Path.Combine(AppContext.BaseDirectory, "Licenses", "LICENSE-DESIGN.md");
+        if (!File.ReadAllText(terms).Contains("designed by duxl3ss", StringComparison.Ordinal))
+            throw new InvalidDataException("Missing Veil Lite design attribution in distribution");
+
         // Regression guard for the shipped binaries, not proof of network behavior.
         // Never log a builder's local directory name or a binary string dump.
         string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);

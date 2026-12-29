@@ -5,6 +5,9 @@ Independent Windows client and modified Rust core. Not an official release.
 Corresponding source and build scripts: https://github.com/duxl3ss/Veil-Lite
 GPL v3. See LICENSE and TRADEMARKS.md in the source distribution.
 
+Original Veil Lite interface: designed by duxl3ss
+Design attribution terms under GPLv3 sections 7(b) and 7(c): LICENSE-DESIGN.md.
+
 The original Veil client and shared strings:
 https://github.com/The-Veil-Foundation/veil-macos (df5f683, GPL-3.0-or-later)
 The modified engine under Core/:
