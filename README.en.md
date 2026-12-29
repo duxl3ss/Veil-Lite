@@ -10,15 +10,15 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/duxl3ss/Veil-Lite/releases/latest/download/Veil-Lite-win-x64.zip"><img src="docs/badges/download-en.svg" alt="Download Veil Lite for Windows x64 (ZIP)" align="middle"></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="Windows/README.md">Guide</a> ·
   <a href="#rus-mode">RUS mode</a> ·
-  <a href="#building-from-source">Build</a> ·
-  <a href="https://github.com/duxl3ss/Veil-Lite/releases">Releases</a>
+  <a href="#building-from-source">Build</a>
 </p>
 
 <p align="center">
-  <a href="Windows/Veil.csproj"><img src="docs/badges/version.svg" alt="version 0.1.0-preview.1"></a>
+  <a href="https://github.com/duxl3ss/Veil-Lite/releases/latest"><img src="docs/badges/version.svg" alt="Release v0.1.0"></a>
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="License GPL v3"></a>
   <a href="Windows/Veil.csproj"><img src="docs/badges/runtime.svg" alt=".NET 10"></a>
   <a href="Windows/README.md"><img src="docs/badges/windows.svg" alt="Windows x64"></a>
@@ -54,7 +54,7 @@
 
 ## Quick start
 
-1. Install **.NET Desktop Runtime 10 x64**. [Build the ZIP from source](#building-from-source) or download it from [Releases](https://github.com/duxl3ss/Veil-Lite/releases) when available. Extract the entire archive into its own folder and run `VeilLite.exe`.
+1. [Download the Windows x64 ZIP](https://github.com/duxl3ss/Veil-Lite/releases/latest/download/Veil-Lite-win-x64.zip) and install [.NET Desktop Runtime 10 x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) if needed. Extract the entire archive into its own folder and run `VeilLite.exe`.
 2. Click **Add** or press <kbd>Ctrl</kbd> + <kbd>N</kbd>. Paste a configuration, open a file, scan a QR code or confirm an HTTPS subscription URL.
 3. Choose a server and a connection mode, then click **Connect**.
 
@@ -123,7 +123,7 @@ The [build script](Windows/Tools/Build.ps1) compiles the core with locked depend
 <details>
 <summary>How the client detects a new release</summary>
 
-Before building, set the version in [Veil.csproj](Windows/Veil.csproj). Publish a [GitHub release](https://github.com/duxl3ss/Veil-Lite/releases) with a matching tag such as `v1.2.3` and the Windows ZIP. The client checks the latest stable release. Drafts, pre-releases and individual commits do not trigger notifications.
+Before building, set the version in [Veil.csproj](Windows/Veil.csproj). Publish a [GitHub release](https://github.com/duxl3ss/Veil-Lite/releases) with a matching tag such as `v1.2.3`. Name the archive `Veil-Lite-win-x64.zip` so the Download button always points to the latest stable build. The client skips drafts, pre-releases and individual commits.
 
 </details>
 

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="106" height="30" role="img" aria-label="Скачать">
+  <title>Скачать · Windows x64</title>
+  <rect width="106" height="30" rx="6" fill="#0969da"/>
+  <path d="M19 7.5v10m-4-4 4 4 4-4M12.5 18v2.5a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V18" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="63" y="20" fill="#fff" font-family="Segoe UI,Arial,sans-serif" font-weight="600" font-size="14" text-anchor="middle">Скачать</text>
+</svg>

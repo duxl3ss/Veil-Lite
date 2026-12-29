@@ -10,15 +10,15 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/duxl3ss/Veil-Lite/releases/latest/download/Veil-Lite-win-x64.zip"><img src="docs/badges/download-ru.svg" alt="Скачать Veil Lite для Windows x64 (ZIP)" align="middle"></a> ·
   <a href="#быстрый-старт">Быстрый старт</a> ·
   <a href="Windows/README.md">Руководство</a> ·
   <a href="#режим-rus">Режим RUS</a> ·
-  <a href="#сборка-из-исходников">Сборка</a> ·
-  <a href="https://github.com/duxl3ss/Veil-Lite/releases">Релизы</a>
+  <a href="#сборка-из-исходников">Сборка</a>
 </p>
 
 <p align="center">
-  <a href="Windows/Veil.csproj"><img src="docs/badges/version.svg" alt="version 0.1.0-preview.1"></a>
+  <a href="https://github.com/duxl3ss/Veil-Lite/releases/latest"><img src="docs/badges/version.svg" alt="Релиз v0.1.0"></a>
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="License GPL v3"></a>
   <a href="Windows/Veil.csproj"><img src="docs/badges/runtime.svg" alt=".NET 10"></a>
   <a href="Windows/README.md"><img src="docs/badges/windows.svg" alt="Windows x64"></a>
@@ -54,7 +54,7 @@
 
 ## Быстрый старт
 
-1. Установите **.NET Desktop Runtime 10 x64**. [Соберите ZIP из исходников](#сборка-из-исходников) или скачайте архив со страницы [релизов](https://github.com/duxl3ss/Veil-Lite/releases), когда появится готовая сборка. Распакуйте архив целиком в отдельную папку и запустите `VeilLite.exe`.
+1. [Скачайте ZIP для Windows x64](https://github.com/duxl3ss/Veil-Lite/releases/latest/download/Veil-Lite-win-x64.zip) и установите [.NET Desktop Runtime 10 x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0), если он ещё не установлен. Распакуйте архив целиком в отдельную папку и запустите `VeilLite.exe`.
 2. Нажмите **Добавить** или <kbd>Ctrl</kbd> + <kbd>N</kbd>. Вставьте конфигурацию, выберите файл, отсканируйте QR-код или подтвердите адрес HTTPS-подписки.
 3. Выберите сервер, режим подключения и нажмите **Подключить**.
 
@@ -123,7 +123,7 @@ Veil Lite не подсчитывает активные установки, н�
 <details>
 <summary>Как клиент узнаёт о новом выпуске</summary>
 
-Перед сборкой укажите номер версии в [Veil.csproj](Windows/Veil.csproj). Опубликуйте [GitHub Release](https://github.com/duxl3ss/Veil-Lite/releases) с соответствующим тегом вида `v1.2.3` и ZIP для Windows. Клиент проверяет последний стабильный релиз. Черновики, предварительные выпуски и отдельные коммиты не вызывают уведомления.
+Перед сборкой укажите номер версии в [Veil.csproj](Windows/Veil.csproj). Опубликуйте [релиз на GitHub](https://github.com/duxl3ss/Veil-Lite/releases) с соответствующим тегом вида `v1.2.3`. Загрузите архив под именем `Veil-Lite-win-x64.zip`, чтобы кнопка «Скачать» всегда вела на последнюю стабильную сборку. Клиент пропускает черновики, предварительные выпуски и отдельные коммиты.
 
 </details>
 

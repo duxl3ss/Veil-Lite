@@ -2,7 +2,9 @@
 
 [Русский](README.md) · [English](README.en.md) · [GitHub Releases](https://github.com/duxl3ss/Veil-Lite/releases)
 
-## 0.1.0-preview.1 · В разработке / Unreleased
+## [v0.1.0](https://github.com/duxl3ss/Veil-Lite/releases/tag/v0.1.0) · 2026-12-29
+
+[Скачать для Windows x64 / Download for Windows x64](https://github.com/duxl3ss/Veil-Lite/releases/download/v0.1.0/Veil-Lite-win-x64.zip) · [SHA-256](https://github.com/duxl3ss/Veil-Lite/releases/download/v0.1.0/Veil-Lite-win-x64.zip.sha256)
 
 ### Русский
 
