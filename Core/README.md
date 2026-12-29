@@ -4,10 +4,11 @@
 
 ## Сборка
 
-Для проверенной конфигурации нужен Windows x64, Rust 1.100.0 с хостом `x86_64-pc-windows-gnu` и WinLibs MinGW-w64 POSIX MSVCRT. Убедитесь, что `gcc.exe`, `ar.exe` и `dlltool.exe` доступны в PATH. Если WinLibs установлен через WinGet, путь к этим программам обычно заканчивается на `mingw64\bin`. Для сборки приложения со службой и закреплением хеша ядра используйте [Windows/Tools/Build.ps1](../Windows/Tools/Build.ps1). Для отдельной сборки ядра выполните в каталоге Core
+Для проверенной конфигурации нужен Windows x64, Rust 1.100.0 с хостом `x86_64-pc-windows-gnu` и WinLibs MinGW-w64 POSIX MSVCRT. Убедитесь, что `gcc.exe`, `ar.exe` и `dlltool.exe` доступны в PATH. Если WinLibs установлен через WinGet, путь к этим программам обычно заканчивается на `mingw64\bin`. Для сборки приложения со службой и закреплением хеша ядра используйте [Windows/Tools/Build.ps1](../Windows/Tools/Build.ps1). Сценарий также заменяет локальные пути в диагностических строках, чтобы имя учётной записи сборщика не попало в исполняемый файл. Для отдельной сборки ядра выполните в каталоге Core
 
 ```powershell
 $env:CARGO_BUILD_JOBS = '6'
+$env:CARGO_ENCODED_RUSTFLAGS = "--remap-path-prefix=$env:USERPROFILE=/user"
 cargo build --locked --release --target x86_64-pc-windows-gnu --target-dir target -p rv-desktop --bin veil-core
 .\target\x86_64-pc-windows-gnu\release\veil-core.exe version
 ```

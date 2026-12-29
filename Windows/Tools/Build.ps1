@@ -2,6 +2,7 @@
 [CmdletBinding()]
 param([switch]$Offline, [switch]$SkipTests)
 $ErrorActionPreference = 'Stop'
+$priorJobs = $env:CARGO_BUILD_JOBS
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
 $env:DOTNET_NOLOGO = '1'
 $windows = Split-Path -Parent $PSScriptRoot
@@ -26,10 +27,22 @@ try {
     $triple = ((& rustc -vV) | Where-Object { $_ -like "host: *" }) -replace "^host: ", ""
     if ($triple -notin @("x86_64-pc-windows-gnu","x86_64-pc-windows-msvc")) { throw "Use a Windows x64 Rust host toolchain." }
     if (!$env:CARGO_BUILD_JOBS) { $env:CARGO_BUILD_JOBS = "6" }
+    # Keep compiler panic locations useful without embedding a workstation account name.
+    $priorFlags = $env:CARGO_ENCODED_RUSTFLAGS
+    $rustOptions = @()
+    if ($priorFlags) { $rustOptions += $priorFlags }
+    elseif ($env:RUSTFLAGS) { $rustOptions += $env:RUSTFLAGS.Trim() -split "\s+" }
+    $rustOptions += "--remap-path-prefix=$env:USERPROFILE=/user"
+    if ($env:CARGO_HOME) { $rustOptions += "--remap-path-prefix=$env:CARGO_HOME=/cargo" }
+    $rustOptions += "--remap-path-prefix=$root=/source"
     Push-Location -LiteralPath Core
     try {
+        $env:CARGO_ENCODED_RUSTFLAGS = $rustOptions -join [char]31
         & cargo build --locked --release --target $triple --target-dir target -p rv-desktop --bin veil-core @flags
-    } finally { Pop-Location }
+    } finally {
+        $env:CARGO_ENCODED_RUSTFLAGS = $priorFlags
+        Pop-Location
+    }
     if ($LASTEXITCODE) { throw 'Core build failed.' }
     Copy-Item -LiteralPath "Core/target/$triple/release/veil-core.exe" -Destination Windows/bin-tools/veil-core.exe -Force
 
@@ -57,5 +70,6 @@ try {
     [IO.Compression.ZipFile]::CreateFromDirectory($output, $zip)
     Get-FileHash -LiteralPath $zip -Algorithm SHA256 | Format-List Path, Hash
 } finally {
+    $env:CARGO_BUILD_JOBS = $priorJobs
     Pop-Location
 }

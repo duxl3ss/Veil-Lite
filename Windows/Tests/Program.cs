@@ -20,6 +20,8 @@ internal static class Program
 
     static void Run()
     {
+        PackageTests.Run();
+        Console.WriteLine("OK  Core pin and binary privacy markers");
         VaultRoundTrip();
         Console.WriteLine("OK  DPAPI, profile storage and selection");
         ImportTests.Run().GetAwaiter().GetResult();
