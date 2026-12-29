@@ -1,0 +1,8 @@
+<Project>
+  <ItemGroup>
+    <PackageReference Include="ZXing.Net" Version="0.16.11" />
+    <PackageReference Include="FlashCap" Version="1.14.0" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)Flags.png" LogicalName="Veil.Windows.Flags.png" />
+    <Content Include="$(MSBuildThisFileDirectory)*.txt" Link="Licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

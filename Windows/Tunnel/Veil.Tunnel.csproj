@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PlatformTarget>x64</PlatformTarget>
+    <Version>1.0.0</Version>
+    <DebugType>none</DebugType>
+    <Description>Veil Lite Tunnel Service</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Engine/CoreChild.cs" Link="CoreChild.cs"/>
+    <InternalsVisibleTo Include="VeilLite"/>
+    <InternalsVisibleTo Include="Veil.Tests"/>
+  </ItemGroup>
+  <!-- Seal the locally compiled core hash into the service, never read it from a sidecar at runtime. -->
+  <Target Name="PinLiteCore" BeforeTargets="CoreCompile">
+    <GetFileHash Files="../bin-tools/veil-core.exe" Algorithm="SHA256" Condition="Exists('../bin-tools/veil-core.exe')">
+      <Output TaskParameter="Hash" PropertyName="LiteCoreHash"/>
+    </GetFileHash>
+    <WriteLinesToFile File="$(IntermediateOutputPath)CoreHash.g.cs" Overwrite="true" WriteOnlyWhenDifferent="true"
+        Lines="namespace Veil.Windows { internal sealed partial class CoreChild { internal const string CoreHash = &quot;$(LiteCoreHash)&quot;%3B } }"/>
+    <ItemGroup><Compile Include="$(IntermediateOutputPath)CoreHash.g.cs"/></ItemGroup>
+  </Target>
+</Project>

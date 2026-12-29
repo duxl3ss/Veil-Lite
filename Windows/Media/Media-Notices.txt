@@ -1,0 +1,14 @@
+Country flags © 2020 @catamphetamine
+https://github.com/catamphetamine/country-flag-icons
+MIT license. See Country-flag-icons-LICENSE.txt.
+The flag sheet contains all two-letter 3x2 SVGs from country-flag-icons
+1.6.20, rasterized at 72 by 48 pixels each. The first letter indexes
+the row and the second indexes the column, starting with A.
+
+ZXing.Net 0.16.11, Michael Jahn and contributors
+https://github.com/micjahn/ZXing.Net
+Apache License 2.0. See Apache-2.0.txt.
+
+FlashCap and FlashCap.Core 1.14.0, Copyright (c) Kouji Matsui
+https://github.com/kekyo/FlashCap
+Apache License 2.0. See Apache-2.0.txt.

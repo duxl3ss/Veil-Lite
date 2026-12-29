@@ -1,0 +1,149 @@
+<Window x:Class="Veil.Windows.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Veil.Windows"
+        Title="{x:Static local:App.DisplayName}" Width="936" Height="758" MinWidth="416" MinHeight="480"
+        Style="{StaticResource Surface}" WindowStyle="None" ResizeMode="CanResize"
+        PreviewKeyDown="KeyPressed" SizeChanged="WindowResized" Closing="ClosingApp">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="44" GlassFrameThickness="0" ResizeBorderThickness="6" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+    <Border x:Name="Frame" Background="{DynamicResource Paper}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid x:Name="Hero" Background="{DynamicResource Hero}" Height="226" ClipToBounds="True">
+                <local:VeilFabric x:Name="Fabric" IsHitTestVisible="False"/>
+                <Border IsHitTestVisible="False" Background="{DynamicResource VeilShade}"/>
+                <Grid Height="44" VerticalAlignment="Top">
+                    <StackPanel Orientation="Horizontal" Margin="26,12,0,0" VerticalAlignment="Center">
+                        <Path x:Name="Brand" FlowDirection="LeftToRight" Fill="#F9FAFC" Width="18" Height="22" Stretch="Uniform"/>
+                        <StaticResource ResourceKey="AppWordmark"/>
+                    </StackPanel>
+                    <StackPanel x:Name="ChromeButtons" Orientation="Horizontal" HorizontalAlignment="Right"
+                                VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True"/>
+                </Grid>
+                <StackPanel x:Name="Intro" Margin="28,56,22,0" HorizontalAlignment="Left" VerticalAlignment="Top">
+                    <TextBlock x:Name="Status" FontSize="40" FontFamily="{StaticResource DisplayTypeface}"
+                               FontWeight="SemiBold" TextOptions.TextFormattingMode="Ideal" AutomationProperties.LiveSetting="Polite"/>
+                    <StackPanel x:Name="Endpoint" Orientation="Horizontal" Height="28" Margin="1,2,0,16">
+                        <ContentControl x:Name="HeroFlag" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBlock x:Name="Target" Foreground="{DynamicResource Text}" FontSize="16" FontWeight="Medium" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="Detail" Foreground="{DynamicResource Muted}" Margin="12,0,0,0" FontSize="14" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular"/>
+                        <TextBlock x:Name="RusIndicator" Text="RUS" Visibility="Collapsed" Foreground="{DynamicResource Ice}"
+                                   Margin="12,0,0,0" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="Connect" Style="{StaticResource White}" Click="Toggle" MinWidth="164"/>
+                        <Border x:Name="ModeBox" Height="42" Margin="12,0,0,0" CornerRadius="10" Background="{DynamicResource Modes}" BorderThickness="1" BorderBrush="#2CFFFFFF" Padding="3">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="80"/><ColumnDefinition Width="66"/></Grid.ColumnDefinitions>
+                                <Border x:Name="Thumb" HorizontalAlignment="Left" Width="80" Grid.ColumnSpan="2" CornerRadius="7" Background="#393B41" BorderBrush="#1EFFFFFF" BorderThickness="1">
+                                    <Border.RenderTransform>
+                                        <TransformGroup>
+                                            <ScaleTransform x:Name="ThumbScale"/>
+                                            <TranslateTransform x:Name="Slide"/>
+                                        </TransformGroup>
+                                    </Border.RenderTransform>
+                                </Border>
+                                <Button x:Name="Proxy" Click="SelectProxy" Padding="2" FontWeight="SemiBold"/>
+                                <Button x:Name="Tun" Grid.Column="1" Content="TUN" Click="SelectTun" Padding="2"/>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+            <StackPanel Grid.Row="1">
+                <Border x:Name="ReleaseBar" Background="{DynamicResource Selection}" CornerRadius="8" Margin="16,4" Visibility="Collapsed" Padding="12,4,4,4">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" x:Name="ReleaseLater" Width="32" Padding="0" Click="DismissRelease"/>
+                        <Button DockPanel.Dock="Right" x:Name="ReleasePage" Foreground="{DynamicResource Ice}" Padding="8,4" Click="OpenRelease"/>
+                        <TextBlock x:Name="ReleaseText" TextWrapping="Wrap" FontSize="13" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+                    </DockPanel>
+                </Border>
+                <Border x:Name="Notice" Background="#252932" CornerRadius="8" Margin="24,4,24,4" Visibility="Collapsed" Padding="12,5,4,5">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" x:Name="Dismiss" Width="32" Padding="0" Click="DismissNotice"/>
+                        <ContentControl x:Name="NoticeIcon" Margin="0,0,9,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="Message" TextWrapping="Wrap" FontSize="13" VerticalAlignment="Center" MaxHeight="58" AutomationProperties.LiveSetting="Polite"/>
+                    </DockPanel>
+                </Border>
+            </StackPanel>
+            <Grid x:Name="Tools" Grid.Row="2" Margin="24,12,24,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Grid>
+                    <TextBox x:Name="Query" TextChanged="SearchChanged" Height="42" Padding="38,0,54,0" BorderBrush="{DynamicResource Edge}" Background="{DynamicResource Panel}"/>
+                    <ContentControl x:Name="Magnifier" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="13,0,0,0"/>
+                    <TextBlock x:Name="Placeholder" Foreground="{DynamicResource Dim}" TextTrimming="CharacterEllipsis" IsHitTestVisible="False" Margin="42,0,44,0" VerticalAlignment="Center"/>
+                    <Border x:Name="SearchKey" HorizontalAlignment="Right" IsHitTestVisible="False" VerticalAlignment="Center" Margin="0,0,12,0" CornerRadius="5" BorderThickness="1" BorderBrush="{DynamicResource Edge}" Padding="6,1">
+                        <TextBlock Foreground="{DynamicResource Dim}" FontSize="11" Text="Ctrl F"/>
+                    </Border>
+                    <Button x:Name="ClearQuery" Visibility="Collapsed" Width="34" Height="32" Padding="0" HorizontalAlignment="Right" Margin="0,0,6,0" Click="ResetQuery"/>
+                </Grid>
+                <Button x:Name="Route" Grid.Column="1" Width="42" Margin="8,0,0,0" Padding="0" Style="{StaticResource Soft}" Click="PickEntry"/>
+                <Button x:Name="Filters" Grid.Column="2" Width="42" Margin="8,0,0,0" Padding="0" Style="{StaticResource Soft}" Click="FilterList"/>
+                <Button x:Name="Add" Grid.Column="3" Margin="12,0,0,0" Padding="16,0" Style="{StaticResource Soft}" Click="OpenImport"/>
+            </Grid>
+            <Grid Grid.Row="3">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                <StackPanel x:Name="FilterBar" Visibility="Collapsed"/>
+                <Grid Grid.Row="1">
+                <ListBox x:Name="Rows" Background="Transparent" BorderThickness="0" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                    ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.CanContentScroll="True" VirtualizingPanel.IsVirtualizing="True"
+                    VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel" KeyboardNavigation.TabNavigation="Once"
+                    Focusable="False" SelectionMode="Single">
+                    <ListBox.ItemTemplate><DataTemplate><local:RowHost/></DataTemplate></ListBox.ItemTemplate>
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            <Setter Property="Focusable" Value="False"/>
+                            <Setter Property="Template"><Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem"><ContentPresenter/></ControlTemplate>
+                            </Setter.Value></Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                </ListBox>
+                <StackPanel x:Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Collapsed">
+                    <ContentControl x:Name="EmptyIcon" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="EmptyTitle" HorizontalAlignment="Center" FontWeight="SemiBold" FontSize="21" Margin="0,14,0,6"/>
+                    <TextBlock x:Name="EmptyHint" HorizontalAlignment="Center" Foreground="{DynamicResource Muted}" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="350"/>
+                    <Button x:Name="EmptyAction" HorizontalAlignment="Center" Style="{StaticResource Soft}" Margin="0,16,0,0" Padding="16,0" Click="EmptyClick"/>
+                </StackPanel>
+                </Grid>
+            </Grid>
+            <Border Grid.Row="4" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Background="{DynamicResource Footer}" Height="60">
+                <Grid>
+                    <Border x:Name="TaskTrack" Height="2" VerticalAlignment="Top" Background="#2A3640" Visibility="Collapsed" IsHitTestVisible="False">
+                        <Border Background="{DynamicResource Ice}">
+                            <Border.RenderTransform><ScaleTransform x:Name="TaskFill" ScaleX="0"/></Border.RenderTransform>
+                        </Border>
+                    </Border>
+                    <Grid Margin="18,0" x:Name="FooterActions">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="Reload" Click="RefreshAll"/>
+                            <Button x:Name="Test" Click="TestAll"/>
+                        </StackPanel>
+                        <TextBlock x:Name="Counter" Grid.Column="1" MaxWidth="220" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Dim}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13" Typography.NumeralAlignment="Tabular"/>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button x:Name="Logs" Click="ShowLogs"/>
+                            <Button x:Name="Settings" Click="ShowSettings"/>
+                        </StackPanel>
+                    </Grid>
+                    <DockPanel Margin="18,0" x:Name="BulkActions" Visibility="Collapsed">
+                        <Button DockPanel.Dock="Right" x:Name="RemoveMarked" Foreground="#FFA59F" Click="DeleteMarked"/>
+                        <Button DockPanel.Dock="Right" x:Name="Unmark" Click="ResetMarks"/>
+                        <TextBlock x:Name="MarkedCount" VerticalAlignment="Center" FontSize="14"/>
+                    </DockPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

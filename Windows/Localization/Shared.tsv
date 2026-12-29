@@ -1,0 +1,150 @@
+ru	en	zh	es	hi	ar	fr	pt	de	ja	id	tr
+Автоматические метки	Tag servers from their names
+Адреса узлов	Yggdrasil peers
+Базы GeoIP и GeoSite	Rule database (geosite / geoip)
+Балансировка	Balancer
+Без цепочки	None (Direct)
+Блокировать	Block
+Блокировать рекламу	Block ads
+В группе пока нет серверов	No members yet.
+Весь трафик	Global
+Вкладка «Источники»	Show the Sources tab
+Время установки TCP-соединения	Time to open a connection to the server
+Вручную	Manual
+Все	All
+Все серверы	All servers
+Входной сервер	Entry server
+Выбрано	Selected
+Выбрать	Select
+Выбрать все	Select All
+Выключен	Off
+Выключено	Off
+Группы	Groups
+Для SOCKS и HTTP нужны порты от 1024 до 65535	Ports must be between 1024 and 65535.
+Добавить	Add
+Добавить сервер	Add Server
+Добавить сервер…	Add Server
+Домены	Domains
+Дополнительно	Advanced
+Журнал	Logs
+Журнал ядра	Log level
+Задержка до сервера по ICMP	Round trip of an ICMP echo to the server
+Закрытый ключ	Private key
+Закрыть	Close
+Запускать при входе в Windows	Launch at login
+Изменить	Edit
+Интерфейс	Interface
+Информация	Info
+Исключить скрытые серверы	Hide hidden servers
+Использовать входной сервер	Dial peers through server chain
+Источник	Source
+Источники	Sources
+Копировать	Copy
+Кроме Китая и LAN	Bypass China
+Кроме локальной сети	Bypass LAN
+Кроме России и LAN	Bypass Russia
+Локальная сеть напрямую	LAN direct
+Любой	Any
+Маршрут по умолчанию	Default route
+Маршрутизация	Routing
+Метод проверки	Ping mode
+Наведите камеру на QR-код	Point the camera at a QR code
+Назад	Back
+Название	Name
+Назначение	Destination
+Направление портов	Port direction
+Напрямую	Direct
+Настройки	Settings
+Необязательно	Optional
+Нет маршрута	Missing outbound
+Обновить	Refresh
+Обновить подписки	Refresh Subscriptions
+Обрабатывать DNS через Veil Lite	Handle DNS in the tunnel
+Обслуживание	Maintenance
+Общие	General
+Отключено	Disconnected
+Отключить	Disconnect
+Открыть	Open
+Отладка	Debug
+Отмена	Cancel
+Оформление	Appearance
+Очистить	Clear
+Очистить журнал	Clear logs
+Ошибки	Error
+Папка данных	Data folder
+Пароль соединения	Link password
+Пинг	Ping
+По очереди	Round robin
+По условиям	Everything that matches
+Подключаться при запуске Veil Lite	Auto-connect on launch
+Подключение к сети	Connection
+Подключено	Connected
+Подключить	Connect
+Подключить Yggdrasil	Enable Yggdrasil (200::/7)
+Подписка	Subscription
+Подписки	Subscriptions
+Поиск серверов	Search servers…
+Показать QR-код	Show QR code
+Порт	Port
+Порт HTTP	HTTP port
+Порт SOCKS	SOCKS port
+Порты	Ports
+Порты и пакеты	Ports
+Правила	Rules
+Правило включено	Enabled
+Предупреждения	Warning
+Приложение	App
+Приложения	Apps
+Прокси	Proxy
+Простой	Simple
+Протокол	Protocol
+Путь	Path
+Развернуть меню	Expand
+Расширенный	Advanced
+Режим	Mode
+Российские сайты	Russian sites (Direct)
+Ручной выбор	Chosen by hand
+Сброс	Reset…
+Сбросить настройки	Reset settings
+Сбросить фильтры	Clear filters
+Сбросить…	Reset…
+Свернуть меню	Collapse
+Свернуть раздел	Collapse
+Светлая	Light
+Свои правила	Custom
+Серверы	Servers
+Серверы и подписки сохранятся	Your subscriptions and servers will be kept.
+Системная	System
+Системный	System
+Системный прокси	System Proxy
+Скопировать ссылку	Copy link
+Скрыть	Hide
+Случайный	Random
+Создать группу	Add group
+Сортировка	Sort
+Состав группы	Members
+Сохранить	Save
+Сохранить PNG	Save PNG…
+Список серверов	Server list
+Страна	Country
+Страны	Countries
+Тёмная	Dark
+Только IPv4	IPv4 only
+Торренты напрямую	Torrents (Direct)
+Транспорт	Network
+Туннель	Tunnel
+Убрать	Remove
+Уведомлять о подключении и отключении	Notify on connect / disconnect
+Укажите разные порты для SOCKS и HTTP	SOCKS and HTTP ports must be different.
+Установить	Install
+Файл приложения	Executable name
+Фильтры по странам	Show country filter chips
+Хост или IP	Host or IP
+Часть названия	Name contains
+Через прокси	Proxy
+Шаблон	From template
+Язык	Language
+IP и подсети	IPs / CIDR
+MTU для TUN	TUN MTU
+Отменить	Cancel
+MTU Yggdrasil	Yggdrasil MTU

@@ -1,37 +1,13 @@
-# Swift / SwiftPM
-.build/
-.swiftpm/
-Package.resolved
-
-# macOS
-.DS_Store
-
-# Built app bundle
-*.app/
-Veil.app/
-
-# Bundled Veil Core and local binaries left by older versions
-Sources/Veil/Resources/xray
-Sources/Veil/Resources/sing-box
-Sources/Veil/Resources/tun2socks
-Sources/Veil/Resources/veil-core
-
-# Release artifacts
-*.zip
-*.dmg
-dist/
-
-# Xcode
-DerivedData/
-*.xcuserdatad/
-xcuserdata/
-*.xcworkspace
-Config/Signing.local.xcconfig
-
-# Editor
+# Local builds, IDEs and generated packages
+.vs/
 .vscode/
-
-# Local tooling / caches
-.gstack/
+.idea/
+Windows/**/bin/
+Windows/**/obj/
+Windows/artifacts/
+Windows/bin-tools/
+Core/target/
+*.user
+*.zip
+*.log
 .spannercg/
-worker/.wrangler/

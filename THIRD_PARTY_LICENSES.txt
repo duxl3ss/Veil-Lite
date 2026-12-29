@@ -1,21 +1,22 @@
-THIRD-PARTY SOFTWARE NOTICES AND LICENSES
-=========================================
+Veil Lite for Windows x64
+=========================
 
-Veil for macOS is licensed under GNU General Public License v3.0 or later (GPL-3.0-or-later).
-The Cloudflare Worker update proxy in worker/ is licensed under GNU Affero General Public
-License v3.0 or later (AGPL-3.0-or-later).
-See LICENSE, worker/LICENSE, and TRADEMARKS.md for full terms.
-Corresponding Source: https://github.com/The-Veil-Foundation/veil-macos
+Independent Windows client and modified Rust core. Not an official release.
+Corresponding source and build scripts: https://github.com/duxl3ss/Veil-Lite
+GPL v3. See LICENSE and TRADEMARKS.md in the source distribution.
 
-Bundled Engine
---------------
-- veil-core — GNU General Public License v3.0 or later (GPL-3.0-or-later)
-  Source:   https://github.com/The-Veil-Foundation/veil-core
-  Upstream: yzewe/ryNet (https://github.com/yzewe/ryNet), Copyright (C) yzewe and contributors
-  Full Rust dependency notices for veil-core are available in veil-core/THIRD_PARTY_LICENSES.txt.
+The original Veil client and shared strings:
+https://github.com/The-Veil-Foundation/veil-macos (df5f683, GPL-3.0-or-later)
+The modified engine under Core/:
+https://github.com/The-Veil-Foundation/veil-core (v0.2.7, GPL-3.0-or-later)
+Based on https://github.com/yzewe/ryNet, copyright yzewe and contributors.
+See Core/LICENSE, Core/Cargo.lock, the licenses in Core/vendor/ and Core/README.md.
 
-Optional Rule Databases (downloaded on demand by the user)
-----------------------------------------------------------
-- Loyalsoldier/v2ray-rules-dat — GPL-3.0 (https://github.com/Loyalsoldier/v2ray-rules-dat)
-- runetfreedom/russia-v2ray-rules-dat — MIT (https://github.com/runetfreedom/russia-v2ray-rules-dat)
-- v2fly/domain-list-community & geoip — MIT / CC-BY-SA-4.0 (https://github.com/v2fly)
+Wintun 0.14.1 from https://www.wintun.net/ is distributed with Wintun-LICENSE.txt.
+ZXing.Net, FlashCap and country flags: Windows/Media/Media-Notices.txt and adjacent licenses.
+Manrope and Golos Text: Windows/Fonts/SOURCES.md and adjacent OFL license files.
+RUS routing data: Windows/README.md and Windows/Rus/DOMAINS.md and NETWORKS.md.
+IP Geolocation by DB-IP, https://db-ip.com/ (CC BY 4.0).
+Majestic Million, https://majestic.com/reports/majestic-million (CC BY 3.0).
+V2Fly domain-list-community, https://github.com/v2fly/domain-list-community (MIT).
+Data selection, source versions, attribution and changes are documented with the data.

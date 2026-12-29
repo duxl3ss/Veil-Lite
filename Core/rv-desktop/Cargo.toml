@@ -1,0 +1,31 @@
+[package]
+name = "rv-desktop"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "Local proxy and Wintun service engine for Windows"
+
+[[bin]]
+name = "veil-core"
+path = "src/veil_core.rs"
+
+[dependencies]
+rv-config = { path = "../rv-config" }
+rv-core = { path = "../rv-core" }
+rv-rules = { path = "../rv-rules" }
+rv-host = { path = "../rv-host" }
+rv-net = { path = "../rv-net" }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.151"
+base64 = "0.23.1"
+tokio = { version = "1.53.1", features = ["rt", "net", "io-util", "time", "macros", "sync", "signal"] }
+tracing = { version = "0.1.44", features = ["release_max_level_off"] }
+
+rv-tun = { path = "../rv-tun" }
+
+[dev-dependencies]
+tokio = { version = "1.53.1", features = ["test-util"] }
+
+[target.'cfg(windows)'.dependencies]
+wintun = "0.5.1"
+windows-sys = { version = "0.61", features = ["Win32_UI_Shell", "Win32_Graphics_Gdi", "Win32_System_LibraryLoader", "Win32_Foundation", "Win32_Globalization", "Win32_Security", "Win32_System_Threading", "Win32_NetworkManagement_IpHelper", "Win32_NetworkManagement_WindowsFilteringPlatform", "Win32_System_Rpc", "Win32_NetworkManagement_Ndis", "Win32_Networking_WinSock", "Win32_Graphics_Dwm", "Win32_UI_WindowsAndMessaging", "Win32_System_SystemInformation", "Wdk_System_SystemServices", "Win32_System_Registry"]}

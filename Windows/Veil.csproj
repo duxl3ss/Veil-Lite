@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Veil.Windows</RootNamespace>
+    <AssemblyName>VeilLite</AssemblyName>
+    <Product>Veil Lite</Product>
+    <Title>Veil Lite</Title>
+    <DebugType>none</DebugType>
+    <Version>0.1.0-preview.1</Version>
+    <ApplicationIcon>VeilLite.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Platforms>AnyCPU</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms;System.Drawing"/>
+    <Using Include="System.IO"/>
+    <Compile Remove="Tests/**/*.cs;Tunnel/**/*.cs;Engine/CoreChild.cs"/>
+    <ProjectReference Include="Tunnel/Veil.Tunnel.csproj"/>
+    <EmbeddedResource Include="Localization/*.tsv" LogicalName="Veil.Windows.Locale.%(Filename)%(Extension)" WithCulture="false"/>
+    <EmbeddedResource Include="Rus/domains.txt;Rus/networks.txt" LogicalName="Veil.Windows.Rus.%(Filename)%(Extension)" WithCulture="false"/>
+    <InternalsVisibleTo Include="Veil.Tests" />
+    <EmbeddedResource Include="SharedStrings/**/*.strings" LogicalName="Veil.Locale.%(RecursiveDir)%(Filename)%(Extension)" WithCulture="false"/>
+    <Resource Include="Fonts/GolosText-*.ttf;Fonts/Manrope-SemiBold.ttf"/>
+    <Content Include="../Core/LICENSE" Link="Licenses/Core-LICENSE.txt" CopyToOutputDirectory="PreserveNewest"/>
+    <Content Include="Rus/*.md;Rus/*-LICENSE.txt;Fonts/SOURCES.md" Link="Licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
+    <Content Include="Fonts/*-OFL.txt" Link="Licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
+    <Content Include="../LICENSE;../THIRD_PARTY_LICENSES.txt" Link="Licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
+    <Content Include="Tools/Preview.cmd" Link="Preview.cmd" CopyToOutputDirectory="PreserveNewest"/>
+    <Content Include="Tools/Settings.cmd" Link="Settings.cmd" CopyToOutputDirectory="PreserveNewest"/>
+    <Content Include="README.md" CopyToOutputDirectory="PreserveNewest"/>
+    <Content Include="bin-tools/veil-core.exe;bin-tools/wintun.dll;bin-tools/Wintun-LICENSE.txt"
+             Condition="Exists('bin-tools/veil-core.exe') and Exists('bin-tools/wintun.dll') and Exists('bin-tools/Wintun-LICENSE.txt')"
+             Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
+  </ItemGroup>
+  <Import Project="Media/Media.props"/>
+  <Target Name="CheckReleaseFiles" BeforeTargets="PrepareForPublish">
+    <Error Condition="!Exists('bin-tools/veil-core.exe') or !Exists('bin-tools/wintun.dll') or !Exists('bin-tools/Wintun-LICENSE.txt')"
+           Text="Run Windows/Tools/Build.ps1 to prepare the Lite core and Wintun."/>
+  </Target>
+</Project>

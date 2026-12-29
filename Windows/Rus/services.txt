@@ -1,0 +1,68 @@
+# Curated service domains, including names outside Russian DNS zones.
+# Plain names include subdomains. full: is for one specific host on a shared domain.
+# Public services, municipal sites, courts and utilities
+gosuslugi.ru gu-st.ru esia.gosuslugi.ru gosweb.gosuslugi.ru goskey.ru
+mos.ru mosreg.ru pgu.mos.ru emias.info emias.mos.ru gov.ru government.ru kremlin.ru
+nalog.ru lkfl2.nalog.ru lkfl.nalog.ru rosreestr.gov.ru rosreestr.ru fssp.gov.ru
+sudrf.ru arbitr.ru kad.arbitr.ru zakupki.gov.ru cbr.ru mvd.ru гибдд.рф
+sfr.gov.ru pfr.gov.ru dom.gosuslugi.ru domrf.ru дом.рф consultant.ru garant.ru
+mosenergosbyt.ru mosoblgaz.ru mosobleirc.ru мособлеирц.рф pesc.ru erc.ru
+kchr.info edu22.info barnaul.org khural.org volganet.net
+# Transport, tolls, tickets, post and tracking
+rzd.ru pass.rzd.ru ticket.rzd.ru rzd-bonus.ru dzvr.ru onelya.ru tutu.ru
+avtodor-tr.ru avtodor.ru pochta.ru russianpost.ru cdek.ru cdek.shopping
+aeroflot.ru pobeda.aero s7.ru utair.ru uralairlines.ru aviasales.ru aviasales.com
+mosmetro.tech whoosh.bike 2gis.com 2gis.tech 2gis.ru 2gis.net
+# Russian Post asset endpoint. Never exempt the entire CDN.
+full:1018213540.rsc.cdn77.org
+# Banks, payment providers and insurance
+sberbank.ru sber.ru online.sberbank.ru sberbank.com sber.pro sberauto.com
+spasibo.market spasibo.digital sberbank-tele.com sbercloud.tech
+tbank.ru tinkoff.ru tinkoffmobile.com tinkoff-group.com tbank-online.com t.finance
+t-tech.team t-tech.dev tinkoff.ai koshelek.app t-finance.group
+alfa.me alfabank.ru alfabank.st alfabank.sale vtb.ru vtb.com vtb-direct.com
+gazprombank.com gazprombank.ru gazprombank.investments tochka.com tochka-tech.com
+raiffeisen.ru psbank.ru rshb.ru open.ru mkb.ru rosbank.ru pochtabank.ru
+moex.com moex.ru spbexchange.ru investfunds.ru sistema-capital.com
+nspk.ru sbp.nspk.ru сбп.рф mironline.ru mirpayonline.ru yoomoney.ru yookassa.ru
+paymaster.ru robokassa.ru cloudpayments.ru banki.ru finuslugi.ru sravni.ru
+best2pay.net bank131.com yandex-bank.net rbsgate.com pskb.com koronapay.com
+renins.com reso.ru alfastrah.ru ingos.ru netmonet.co
+# Retail and delivery
+ozon.ru ozone.ru ozon.com ozonusercontent.com ozon.travel ozon.market ozon.app
+ozon.dev ozon.tech ozon.express ozonru.com wildberries.ru wb.ru wbstatic.net
+wbcontent.net paywb.com wibes.com wbwh.tech wb-basket.ru wbbasket.ru
+lemanapro.ru leroymerlin.ru magnit.ru magnit.com lenta.com lenta.tech
+avito.ru avito.com avito.st avito.tech cian.ru cian.site auto.ru autoru.me
+emex.ru dns-shop.ru eldorado.ru mvideo.ru sportmaster.ru citilink.ru
+perekrestok.com x5.ru x5.group x5static.net x5.tech okolo.app 5post.market
+dodois.com dodois.io dodopizza.com dodostatic.net ostin.com fix-price.com
+flowwow.com flowwow-images.com vkusvill.ru samokat.ru kuper.ru
+# Medical services
+medsi.com medsi.pro medrocket.me reaviz.com smartmed.pro reso-med.com
+gorzdrav.org gorzdrav.spb.ru prodoctorov.ru apteka.ru invitro.ru
+# Online platforms, communications and supporting domains
+vk.com vk.ru vk.me vk.cc vk.team vk.company vk.link vk-apps.com vkontakte.com
+vkmessenger.com vkmessenger.app userapi.com vk-cdn.net cdn-vk.net vk-cdn.me
+vkcache.com vkuser.net vkuseraudio.com vkuservideo.com vkuserlive.com
+vkuseraudio.net vkuservideo.net vkuserlive.net vkcdnservice.com vkplay.live
+vkpay.com vkpay.app vkpay.io ok.ru ok.me mycdn.me mail.ru mail.yandex.ru
+rustore.ru rustore.team max.ru maxapp.ru
+yandex.ru ya.ru yandex.net yandex.com yastatic.net yastat.net yndx.net
+yandex-team.com yandexcloud.net yandex.cloud yandex.travel yandex.market yandex.taxi
+ya.cc yadi.sk yandex.org yandex.pro yandexgo.com yandex.st yandex.mobi
+yandexwebcache.net turbopages.org yandexdataschool.com naydex.net
+shedevrum.ai shedevrum.com giga.chat ydb.tech
+mts.ru mts-ws.net beeline.ru megafon.ru megafon.com megafon.cloud
+rt.ru telecom.ru rostelecom.ru t2.ru tele2.ru ttk.ru dom.ru zsttk.net
+# Streaming, publishing, business and education
+kinopoisk.ru kinopoisk-ru.clstorage.net wink.ru more.tv ivi.ru ivi.tv ivicdn.tv
+okko.tv okkoapi.tv okko.sport premier.one rutube.ru rutube.sport
+smotreshka.tv 24h.tv beeline.tv zvuk.com zvuk-b2b.com
+dzen.ru litres.ru pikabu.ru habr.com vc.ru dtf.ru ixbt.com durovscode.com
+otzovik.com yaplakal.com mel.fm gismeteo.com gismeteo.net gismeteo.st
+kontur.ru kontur.host ktalk.host kontur-inc.com bitrix.info bitrix24.ru bitrix24.com
+bitrix24.net bitrix24.tech bitrix24public.com bitrixsoft.com myoffice.team
+kaspersky.ru kaspersky.com kaspersky-labs.com drweb.com ptsecurity.com
+hh.ru rabota.ru dnevnik.ru netschool.website sky.pro skillbox.pro umschool.net
+stepik.org yclients.com 1c.ru 1c-bitrix.ru multifactor.ru mfa.center
